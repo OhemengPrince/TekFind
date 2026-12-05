@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@source "../views";
+
+/* Design system from the Stitch master prompt */
+@theme {
+  /* TekFind palette. Main colour = KNUST GREEN right now.
+     To try blue instead, swap these four lines for the blue ones below:
+       --color-primary: #1E3A8A;  --color-primary-hover: #172554;
+       --color-primary-soft: #EFF6FF;  --color-primary-bright: #2563EB; */
+  --color-primary: #05603A;        /* KNUST Forest Green: main buttons, logo, active states */
+  --color-primary-hover: #04472B;  /* Deep Pine Green: hover / pressed */
+  --color-primary-soft: #ECFDF5;   /* Mint Wash: active pills, tags, callouts */
+  --color-primary-bright: #059669; /* Emerald: the light end of gradients */
+  --color-accent: #D97706;         /* KNUST Warm Gold: LOST ALERT, warnings */
+  --color-accent-soft: #FEF3C7;    /* Warm Amber Tint: behind gold text */
+  --color-success: #059669;        /* Emerald Success: FOUND, recovered, verified */
+  --color-bg: #F8FAFC;             /* Crisp Off-White: page background */
+  --color-surface: #FFFFFF;        /* Pure White: cards, search bar, nav */
+  --color-border: #E2E8F0;         /* Cool Slate Border */
+  --color-ink: #0F172A;            /* Deep Slate Ink: headlines, body */
+  --color-muted: #475569;          /* Muted Slate: timestamps, helper text */
+
+  --color-status-waiting: #D97706;
+  --color-status-open: #475569;
+  --color-status-matched: #059669;
+  --color-status-returned: #059669;
+  --color-status-expired: #9CA3AF;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Category chips: float gently up and down in a slow wave; they stay still while hovered */
+  --animate-chip-float: chip-float 3.2s ease-in-out var(--chip-delay, 0ms) infinite;
+
+  /* "More items" strip on the item page: slides sideways forever, pauses on hover */
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(-50% - 0.5rem)); }
+  }
+
+  /* Hero report buttons: a gentle up-and-down bob (smaller and slower than the old chips) */
+  --animate-soft-float: soft-float 4s ease-in-out infinite;
+
+  @keyframes soft-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  @keyframes chip-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+}
+
+/* Item cards (home feed + Browse): compact, and on hover they lift with a
+   slight springy bounce, a green border and a soft glow (gold for lost alerts). */
+.item-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.item-card:hover,
+.item-card:focus-within {
+  transform: translateY(-5px);
+  border-color: color-mix(in oklab, var(--color-primary) 35%, transparent);
+  box-shadow: 0 16px 32px -16px color-mix(in oklab, var(--color-primary) 45%, transparent);
+}
+.item-card--lost:hover,
+.item-card--lost:focus-within {
+  border-color: rgb(217 119 6 / 0.4);
+  box-shadow: 0 16px 32px -16px rgb(217 119 6 / 0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  .item-card { transition: box-shadow 0.3s ease, border-color 0.3s ease; }
+  .item-card:hover, .item-card:focus-within { transform: none; }
+}
+
+/* Slight page background gradient behind the item cards */
+.page-gradient {
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-primary-soft) 45%, var(--color-bg) 100%);
+}

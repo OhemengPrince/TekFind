@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include("../partials/head", { title: "TekFind KNUST" }) %>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="page-gradient text-ink font-sans antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- Top navigation -->
+    <header class="sticky top-0 z-30 bg-white/55 backdrop-blur-xl backdrop-saturate-150 border-b border-white/50 shadow-[0_1px_12px_rgba(15,23,42,0.06)]">
+      <div class="max-w-[1280px] mx-auto px-4 md:px-8 h-16 grid grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-4">
+        <a href="/" class="justify-self-start flex items-center gap-2.5 shrink-0">
+          <span class="w-9 h-9 rounded-lg bg-primary text-white inline-flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">my_location</span>
+          </span>
+          <span class="text-base font-semibold text-ink tracking-tight">TekFind</span>
+          <span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold tracking-[0.1px]">KNUST</span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden lg:flex items-center justify-center gap-8 h-16">
+          <a href="/" aria-current="page" class="h-full inline-flex items-center text-sm font-semibold text-primary border-b-2 border-primary">Home</a>
+          <a href="/browse" class="h-full inline-flex items-center text-sm font-semibold text-slate-600 hover:text-primary border-b-2 border-transparent transition-colors">Browse Items</a>
+          <a href="/drop-off-points" class="h-full inline-flex items-center text-sm font-semibold text-slate-600 hover:text-primary border-b-2 border-transparent transition-colors">Campus Drop-Off Points</a>
+        </nav>
+
+        <div class="justify-self-end flex items-center gap-2 shrink-0">
+          <a href="/activity" class="hidden sm:inline-flex min-h-[44px] px-3 rounded-lg text-sm font-semibold text-slate-600 hover:text-ink hover:bg-slate-100 items-center">My Activity</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Hero -->
+      <div class="relative isolate overflow-hidden">
+        <!-- Hero carousel: lost, found, returned. Changes slide by itself every 5 seconds. -->
+        <div class="absolute inset-0 -z-10" aria-roledescription="carousel" aria-label="How TekFind returns a lost ID">
+          <img src="/images/hero-girl-lost.jpg" fetchpriority="high" alt="A worried student with cornrow braids searches her backpack for her lost ID card on a campus bench." class="hero-slide brightness-105 saturate-125 contrast-105 absolute inset-0 h-full w-full object-cover object-[75%_center] md:object-center transition-opacity duration-1000 ease-in-out opacity-100">
+          <img src="/images/hero-boy-found.jpg" alt="A student holds a found ID card in a busy campus courtyard, wondering how to return it." aria-hidden="true" class="hero-slide brightness-105 saturate-125 contrast-105 absolute inset-0 h-full w-full object-cover object-[75%_center] md:object-center transition-opacity duration-1000 ease-in-out opacity-0">
+          <img src="/images/hero-campus-handover.jpg" alt="A smiling student with cornrow braids receives her lost ID card from a fellow student on a green campus walkway." aria-hidden="true" class="hero-slide brightness-105 saturate-125 contrast-105 absolute inset-0 h-full w-full object-cover object-[75%_center] md:object-center transition-opacity duration-1000 ease-in-out opacity-0">
+        </div>
+        <div class="absolute inset-0 -z-10 bg-linear-to-r from-primary-hover/80 via-primary/35 to-transparent" aria-hidden="true"></div>
+        <div class="absolute inset-0 -z-10 bg-linear-to-b from-primary/55 via-primary-bright/30 to-bg" aria-hidden="true"></div>
+      <section class="max-w-[1280px] mx-auto px-4 md:px-8 pt-16 pb-14 md:pt-24 md:pb-20 flex flex-col items-center text-center gap-5">
+        <span class="px-3.5 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-xs font-semibold tracking-[0.1px] border border-white/40">Serving all 6 Traditional Halls, Hostels &amp; Colleges at KNUST</span>
+
+        <div class="max-w-3xl flex flex-col gap-3">
+          <h1 class="text-[30px] leading-[38px] tracking-[-0.5px] md:text-[44px] md:leading-[52px] md:tracking-[-0.75px] font-bold text-white text-balance [text-shadow:0_1px_3px_rgba(15,23,42,0.35),0_4px_18px_rgba(15,23,42,0.35)]">Lost Something on Campus? Let’s Get It Back.</h1>
+          <p class="text-base md:text-lg font-medium text-white text-pretty [text-shadow:0_1px_3px_rgba(15,23,42,0.35),0_4px_18px_rgba(15,23,42,0.35)]">Search reported phones, laptops, Student IDs, keys, and bags across KNUST—or report a found item in 60 seconds.</p>
+        </div>
+
+        <!-- Search bar card -->
+        <form id="search-form" class="mt-4 md:mt-8 w-full max-w-4xl bg-white/85 backdrop-blur-md border border-white/70 ring-1 ring-primary/10 rounded-3xl md:rounded-full p-2.5 md:p-1.5 shadow-[0_12px_40px_-12px_color-mix(in_oklab,var(--color-primary)_30%,transparent)] hover:shadow-[0_16px_48px_-12px_color-mix(in_oklab,var(--color-primary)_40%,transparent)] transition-shadow duration-300 grid grid-cols-1 md:grid-cols-12 gap-2 items-stretch">
+          <label class="md:col-span-4 relative flex items-center">
+            <span class="sr-only">Search item</span>
+            <span class="material-symbols-outlined text-[18px] text-slate-600 absolute left-4 pointer-events-none" aria-hidden="true">search</span>
+            <input id="hero-query" type="search" placeholder="Search e.g. Student ID, iPhone, keys..." class="min-h-[46px] w-full rounded-full border border-slate-200 bg-bg pl-10 pr-4 py-1.5 text-sm text-ink placeholder:text-slate-600/70 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+          </label>
+
+          <label class="md:col-span-3 relative flex items-center">
+            <span class="sr-only">Category</span>
+            <select id="hero-cat" class="min-h-[46px] w-full appearance-none truncate rounded-full border border-slate-200 bg-bg pl-4 pr-9 py-1.5 text-sm text-ink cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+              <option value="all">All Categories</option>
+              <% categories.forEach((c) => { %>
+              <option value="<%= c.value %>"><%= c.value %></option>
+              <% }) %>
+            </select>
+            <span class="material-symbols-outlined text-[18px] text-slate-600 absolute right-3.5 pointer-events-none" aria-hidden="true">expand_more</span>
+          </label>
+
+          <label class="md:col-span-3 relative flex items-center">
+            <span class="sr-only">KNUST Campus Location</span>
+            <select id="hero-loc" class="min-h-[46px] w-full appearance-none truncate rounded-full border border-slate-200 bg-bg pl-4 pr-9 py-1.5 text-sm text-ink cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+              <option value="all">All Campus Locations</option>
+              <% Object.entries(locations).forEach(([group, options]) => { %>
+              <optgroup label="<%= group %>">
+                <% options.forEach(([value, label]) => { %>
+                <option value="<%= value %>"><%= label %></option>
+                <% }) %>
+              </optgroup>
+              <% }) %>
+            </select>
+            <span class="material-symbols-outlined text-[18px] text-slate-600 absolute right-3.5 pointer-events-none" aria-hidden="true">expand_more</span>
+          </label>
+
+          <button type="submit" class="md:col-span-2 min-h-[46px] px-4 py-1.5 rounded-full bg-linear-to-r from-primary to-primary-bright hover:from-primary-hover hover:to-primary text-white text-sm font-semibold shadow-md shadow-primary/25 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 whitespace-nowrap">Search Campus</button>
+        </form>
+      </section>
+
+        <!-- Carousel dots -->
+        <div class="absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center">
+          <% [1, 2, 3].forEach((n) => { %>
+          <button type="button" class="hero-dot p-2.5" aria-label="Show slide <%= n %> of 3">
+            <span class="block h-2 rounded-full transition-all duration-300 <%= n === 1 ? 'w-6 bg-primary' : 'w-2 bg-ink/30' %>"></span>
+          </button>
+          <% }) %>
+        </div>
+      </div>
+
+      <!-- Quick actions: post a lost alert or report a found item -->
+      <section class="max-w-[1280px] mx-auto px-4 md:px-8 py-5" aria-label="Report an item">
+        <div class="flex flex-col sm:flex-row items-stretch justify-center gap-4">
+          <a href="/report/lost" style="animation-delay: -2s" class="group sm:w-[310px] rounded-2xl px-5 py-3 min-h-[68px] flex items-center gap-3.5 bg-surface border border-border shadow-sm hover:border-accent/50 hover:shadow-[0_14px_28px_-14px_color-mix(in_oklab,var(--color-accent)_55%,transparent)] motion-safe:animate-soft-float hover:animate-none hover:-translate-y-[3px] motion-reduce:hover:translate-y-0 transition-[translate,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.25,0.64,1)]">
+            <span class="w-11 h-11 rounded-xl bg-accent-soft text-accent inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">campaign</span>
+            </span>
+            <span class="min-w-0 flex-1 flex flex-col">
+              <span class="text-base font-semibold leading-tight text-ink">Post Lost Alert</span>
+              <span class="text-xs text-muted truncate">Alert finders across campus</span>
+            </span>
+            <span class="material-symbols-outlined text-[20px] text-muted group-hover:text-accent transition-colors" aria-hidden="true">arrow_forward</span>
+          </a>
+          <a href="/report/found" class="group sm:w-[310px] rounded-2xl px-5 py-3 min-h-[68px] flex items-center gap-3.5 bg-primary text-white border border-primary shadow-sm hover:bg-primary-hover hover:shadow-[0_14px_28px_-14px_color-mix(in_oklab,var(--color-primary)_60%,transparent)] motion-safe:animate-soft-float hover:animate-none hover:-translate-y-[3px] motion-reduce:hover:translate-y-0 transition-[translate,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.25,0.64,1)]">
+            <span class="w-11 h-11 rounded-xl bg-white/15 text-white inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">volunteer_activism</span>
+            </span>
+            <span class="min-w-0 flex-1 flex flex-col">
+              <span class="text-base font-semibold leading-tight">Report Found Item</span>
+              <span class="text-xs text-white/80 truncate">Log it in under a minute</span>
+            </span>
+            <span class="material-symbols-outlined text-[20px] text-white/80 group-hover:text-white transition-colors" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Live campus feed -->
+      <section id="live-feed" class="max-w-[1280px] mx-auto px-4 md:px-8 py-6 flex flex-col gap-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-4">
+            <h2 class="text-2xl leading-8 tracking-[-0.25px] font-bold text-ink">Live Campus Feed</h2>
+            <div role="tablist" class="inline-flex bg-slate-100 p-1 rounded-lg border border-slate-200">
+              <button role="tab" aria-selected="true" data-tab="found" class="feed-tab min-h-[36px] px-3.5 rounded-lg text-xs font-semibold tracking-[0.1px] tabular-nums bg-white text-primary shadow-sm">Recently Found (<%= totals.found %>)</button>
+              <button role="tab" aria-selected="false" data-tab="lost" class="feed-tab min-h-[36px] px-3.5 rounded-lg text-xs font-semibold tracking-[0.1px] tabular-nums text-slate-600">Lost Item Alerts (<%= totals.lost %>)</button>
+            </div>
+          </div>
+          <a href="#live-feed" id="view-all" class="min-h-[44px] inline-flex items-center text-sm font-semibold text-primary hover:underline">View All Items →</a>
+        </div>
+
+        <!-- Recently found -->
+        <div id="grid-found" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+          <% foundItems.forEach((item) => { %>
+          <article data-cat="<%= item.category %>" class="feed-card item-card h-full rounded-xl overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative aspect-[3/2] bg-slate-100 overflow-hidden">
+                <img src="<%= item.image %>" alt="<%= item.alt %>" loading="lazy" class="w-full h-full object-cover<%= item.blurred ? ' blur-md scale-110' : '' %>">
+                <% if (item.blurred) { %>
+                <div class="absolute inset-0 bg-ink/65 flex items-center justify-center gap-1.5 text-white">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+                  <span class="text-xs font-semibold tracking-[0.1px]">Privacy Blurred</span>
+                </div>
+                <% } %>
+              </div>
+              <div class="p-2.5 flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-success/10 text-success text-xs font-semibold tracking-[0.1px]">FOUND</span>
+                  <span class="text-xs font-semibold tracking-[0.1px] text-slate-600 tabular-nums"><%= item.when %></span>
+                </div>
+                <h3 class="text-sm font-semibold text-ink tabular-nums"><%= item.title %></h3>
+                <div class="flex items-start gap-1.5 text-slate-600">
+                  <span class="material-symbols-outlined text-[16px] shrink-0 mt-0.5" aria-hidden="true">location_on</span>
+                  <p class="text-xs"><%= item.place %></p>
+                </div>
+              </div>
+            </div>
+            <div class="px-2.5 pb-2.5 pt-1.5 border-t border-slate-200 flex flex-col gap-1.5">
+              <p class="text-xs font-semibold tracking-[0.1px] <%= item.custody === 'Verified Finder' ? 'text-slate-600' : 'text-primary' %>"><%= item.custody %></p>
+              <a href="/items/<%= item.id %>" class="w-full min-h-[36px] rounded-lg border border-slate-300 bg-white text-sm font-semibold text-ink hover:border-primary hover:text-primary transition-colors inline-flex items-center justify-center">Inspect &amp; Claim</a>
+            </div>
+          </article>
+          <% }) %>
+        </div>
+        <p id="no-results" class="hidden text-sm text-slate-600 text-center py-8">No found items match your search. Try another word, category or location.</p>
+
+        <!-- Lost item alerts -->
+        <div id="grid-lost" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+          <% lostAlerts.forEach((alert) => { %>
+          <article class="item-card item-card--lost h-full rounded-xl p-2.5 flex flex-col justify-between gap-2">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-accent-soft text-accent text-xs font-semibold tracking-[0.1px]">LOST ALERT</span>
+                <span class="text-xs font-semibold tracking-[0.1px] text-slate-600 tabular-nums"><%= alert.when %></span>
+              </div>
+              <h3 class="text-sm font-semibold text-ink"><%= alert.title %></h3>
+              <p class="text-sm text-slate-600"><%= alert.note %></p>
+            </div>
+            <a href="/lost/<%= alert.id %>" class="w-full min-h-[36px] rounded-lg border border-slate-300 bg-white text-sm font-semibold text-ink hover:border-primary inline-flex items-center justify-center">I Found This</a>
+          </article>
+          <% }) %>
+        </div>
+      </section>
+
+      <!-- Drop-off and trust strip -->
+      <section id="trust-strip" class="max-w-[1280px] mx-auto px-4 md:px-8 py-8 pb-12">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+          <div class="h-full bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex items-start gap-3.5">
+            <span class="w-10 h-10 rounded-lg bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">visibility_off</span>
+            </span>
+            <p class="text-sm text-ink"><strong class="font-semibold">1. Smart Privacy Masking:</strong> Sensitive ID digits and unique item marks stay hidden until claimed.</p>
+          </div>
+          <div class="h-full bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex items-start gap-3.5">
+            <span class="w-10 h-10 rounded-lg bg-accent-soft text-accent inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">quiz</span>
+            </span>
+            <p class="text-sm text-ink"><strong class="font-semibold">2. Ownership Challenge:</strong> Claimants answer a quick verification question before pickup details unlock.</p>
+          </div>
+          <div class="h-full bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex items-start gap-3.5">
+            <span class="w-10 h-10 rounded-lg bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">verified_user</span>
+            </span>
+            <p class="text-sm text-ink"><strong class="font-semibold">3. Safe Campus Handover:</strong> Drop off or pick up at Hall Porter’s Lodges, Prempeh II Library Desk, or Campus Security.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <%- include("../partials/footer") %>
+  </div>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const cards = [...document.querySelectorAll(".feed-card")];
+      const tabs = [...document.querySelectorAll(".feed-tab")];
+      const ACTIVE = ["bg-white", "text-primary", "shadow-sm"];
+      const INACTIVE = ["text-slate-600"];
+
+      function switchFeed(name) {
+        $("grid-found").classList.toggle("hidden", name !== "found");
+        $("grid-lost").classList.toggle("hidden", name !== "lost");
+        if (name !== "found") $("no-results").classList.add("hidden");
+        tabs.forEach((t) => {
+          const on = t.dataset.tab === name;
+          t.setAttribute("aria-selected", on);
+          t.classList.remove(...(on ? INACTIVE : ACTIVE));
+          t.classList.add(...(on ? ACTIVE : INACTIVE));
+        });
+      }
+
+      function applyFilter({ q = "", cat = "all", loc = "all" }) {
+        switchFeed("found");
+        let shown = 0;
+        cards.forEach((c) => {
+          const text = c.textContent.toLowerCase();
+          const ok = (!q || text.includes(q)) && (cat === "all" || c.dataset.cat === cat) && (loc === "all" || text.includes(loc));
+          c.classList.toggle("hidden", !ok);
+          if (ok) shown++;
+        });
+        $("no-results").classList.toggle("hidden", shown > 0);
+      }
+
+      $("search-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        applyFilter({
+          q: $("hero-query").value.trim().toLowerCase(),
+          cat: $("hero-cat").value,
+          loc: $("hero-loc").value.toLowerCase(),
+        });
+      });
+
+      tabs.forEach((t) => t.addEventListener("click", () => switchFeed(t.dataset.tab)));
+
+      $("view-all").addEventListener("click", () => {
+        $("search-form").reset();
+        applyFilter({});
+      });
+    })();
+  </script>
+
+  <script>
+    // Hero carousel: plays by itself, pauses when the tab is hidden,
+    // and stays still for people who turn off motion in their system settings.
+    (() => {
+      const slides = [...document.querySelectorAll(".hero-slide")];
+      const dots = [...document.querySelectorAll(".hero-dot")];
+      if (slides.length < 2) return;
+
+      const DELAY = 5000;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let current = 0;
+      let timer = null;
+
+      function show(n) {
+        current = (n + slides.length) % slides.length;
+        slides.forEach((s, k) => {
+          const on = k === current;
+          s.classList.toggle("opacity-100", on);
+          s.classList.toggle("opacity-0", !on);
+          s.setAttribute("aria-hidden", String(!on));
+        });
+        dots.forEach((d, k) => {
+          const on = k === current;
+          const bar = d.firstElementChild;
+          d.setAttribute("aria-current", String(on));
+          bar.classList.toggle("w-6", on);
+          bar.classList.toggle("bg-primary", on);
+          bar.classList.toggle("w-2", !on);
+          bar.classList.toggle("bg-ink/30", !on);
+        });
+      }
+
+      function stop() { clearInterval(timer); timer = null; }
+      function start() {
+        if (reduceMotion) return;
+        stop();
+        timer = setInterval(() => show(current + 1), DELAY);
+      }
+
+      dots.forEach((d, k) => d.addEventListener("click", () => { show(k); start(); }));
+      document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
+
+      show(0);
+      start();
+    })();
+  </script>
+</body>
+</html>

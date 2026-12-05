@@ -1,0 +1,44 @@
+<!-- Site footer (TekFind KNUST – Desktop Footer Component). Pages that use it already load Material Symbols. -->
+<footer class="w-full bg-surface border-t border-border">
+  <div class="max-w-[1280px] mx-auto px-4 md:px-8 py-12">
+    <!-- Brand / quick links / safe zones (40% / 30% / 30%) -->
+    <div class="grid grid-cols-1 md:grid-cols-[40fr_30fr_30fr] gap-8 items-start">
+      <div class="flex flex-col gap-4 md:pr-6">
+        <a href="/" class="flex items-center gap-2.5 w-fit">
+          <span class="w-9 h-9 rounded-lg bg-primary text-white inline-flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">my_location</span>
+          </span>
+          <span class="text-base font-semibold text-ink tracking-tight">TekFind</span>
+          <span class="px-2 py-0.5 rounded-full bg-primary-soft text-primary text-xs font-semibold tracking-[0.1px]">KNUST</span>
+        </a>
+        <p class="text-sm text-muted text-pretty max-w-md">Centralized Lost &amp; Found for the Kwame Nkrumah University of Science and Technology community. Reuniting students and staff with lost belongings safely.</p>
+        <p class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-primary-soft text-primary w-fit">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">verified_user</span>
+          <span class="text-xs font-semibold tracking-[0.1px]">Student IDs &amp; personal contacts stay masked until verified.</span>
+        </p>
+      </div>
+
+      <nav aria-label="Footer" class="flex flex-col gap-3">
+        <h2 class="text-base font-semibold text-ink">Quick Navigation</h2>
+        <ul class="flex flex-col gap-2.5 text-sm text-muted">
+          <li><a href="/browse" class="hover:text-primary transition-colors">Browse Lost &amp; Found</a></li>
+          <li><a href="/drop-off-points" class="hover:text-primary transition-colors">Campus Drop-Off Points</a></li>
+          <li><a href="/report/found" class="hover:text-primary transition-colors">Report Found Item</a></li>
+          <li><a href="/report/lost" class="hover:text-primary transition-colors">Post a Lost Alert</a></li>
+          <li><a href="/activity" class="hover:text-primary transition-colors">My Activity &amp; Pickup PINs</a></li>
+        </ul>
+      </nav>
+
+      <div class="flex flex-col gap-3">
+        <h2 class="text-base font-semibold text-ink">24/7 Campus Safe Zones</h2>
+        <p class="text-sm text-muted text-pretty">Found a high-value item after library or faculty hours? Drop it at any Hall Porter&#39;s Lodge or KNUST Campus Security Post (Open 24/7).</p>
+        <a href="/drop-off-points" class="mt-1 w-fit text-sm font-semibold text-primary hover:underline">View All 24/7 Drop-Off Points →</a>
+      </div>
+    </div>
+
+    <div class="mt-5 pt-5 border-t border-border flex flex-wrap items-center justify-between gap-4">
+      <p class="text-xs font-semibold tracking-[0.1px] text-muted">© <%= new Date().getFullYear() %> TekFind KNUST. All rights reserved.</p>
+      <p class="text-xs font-semibold tracking-[0.1px] text-muted">Privacy &amp; Verification Policy • Campus Safety Guidelines</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include("../partials/head", { title: "Report Found Item" }) %>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-bg text-ink font-sans antialiased">
+  <% const field = "min-h-[44px] w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"; %>
+  <div class="min-h-screen flex flex-col">
+    <!-- Focused header: logo, progress, exit -->
+    <header class="sticky top-0 z-30 bg-white/55 backdrop-blur-xl backdrop-saturate-150 border-b border-white/50 shadow-[0_1px_12px_rgba(15,23,42,0.06)]">
+      <div class="max-w-[1280px] mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-4">
+        <a href="/" class="flex items-center gap-2.5 shrink-0">
+          <span class="w-9 h-9 rounded-lg bg-primary text-white inline-flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">my_location</span>
+          </span>
+          <span class="text-base font-semibold text-ink tracking-tight">TekFind</span>
+          <span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold tracking-[0.1px]">KNUST</span>
+        </a>
+
+        <% if (!published) { %>
+        <ol aria-label="Progress" class="hidden md:flex items-center gap-3">
+          <% ["Item & Photo", "KNUST Location", "Privacy & Handover"].forEach((label, i) => { %>
+          <% if (i > 0) { %><li aria-hidden="true"><span class="step-line block w-8 h-0.5 bg-slate-300"></span></li><% } %>
+          <li class="step-item flex items-center gap-2" data-step="<%= i + 1 %>">
+            <span class="step-dot w-6 h-6 rounded-full border border-slate-300 text-muted text-xs font-semibold inline-flex items-center justify-center tabular-nums">
+              <span class="step-num"><%= i + 1 %></span>
+              <span class="step-check material-symbols-outlined text-[16px] hidden" aria-hidden="true">check</span>
+            </span>
+            <span class="step-label text-xs font-semibold tracking-[0.1px] text-muted"><%= i + 1 %>. <%= label %></span>
+          </li>
+          <% }) %>
+        </ol>
+        <a href="/" id="save-exit" class="min-h-[44px] px-3 rounded-lg text-sm font-semibold text-muted hover:text-ink hover:bg-slate-100 inline-flex items-center">Save &amp; Exit</a>
+        <% } else { %>
+        <a href="/" class="min-h-[44px] px-3 rounded-lg text-sm font-semibold text-muted hover:text-ink hover:bg-slate-100 inline-flex items-center">Exit</a>
+        <% } %>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-8 flex flex-col items-center gap-5">
+      <section class="w-full max-w-[760px] bg-surface border border-border rounded-2xl p-6 md:p-8 shadow-sm flex flex-col gap-6">
+        <% if (published) { %>
+        <!-- Published -->
+        <div class="py-6 flex flex-col items-center text-center gap-4" role="status">
+          <span class="w-14 h-14 rounded-full bg-primary-soft text-primary inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[32px]" aria-hidden="true">check_circle</span>
+          </span>
+          <div class="flex flex-col gap-1">
+            <h1 class="text-2xl leading-8 tracking-[-0.25px] font-bold text-ink">Found Item Published!</h1>
+            <p class="text-sm text-muted"><% if (values.mask) { %>Your listing is live with sensitive details auto-masked.<% } else { %>Your listing is live.<% } %> We&#39;ll alert you as soon as the owner answers your verification question.</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <a href="/browse" class="min-h-[44px] px-5 rounded-lg bg-primary text-white text-sm font-semibold inline-flex items-center hover:bg-primary-hover transition-colors">Browse Campus Feed</a>
+            <a href="/" class="min-h-[44px] px-5 rounded-lg border border-border text-sm font-semibold text-ink inline-flex items-center hover:border-primary">Back to Home</a>
+          </div>
+        </div>
+        <% } else { %>
+        <form id="wizard" action="/report/found" method="post" class="flex flex-col gap-6" data-start-step="<%= errorStep || 1 %>" novalidate>
+          <p class="md:hidden text-xs font-semibold tracking-[0.1px] text-muted" aria-live="polite">Step <span id="mobile-step">1</span> of 3</p>
+
+          <!-- Summary of steps 1 and 2 -->
+          <div id="summary" class="hidden bg-primary-soft border border-primary/20 rounded-xl px-4 py-3 flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-ink">
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.1px]">
+                <span id="sum-icon" class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">category</span>
+                <span id="sum-item"></span>
+              </span>
+              <span id="sum-place-wrap" class="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.1px]">
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">location_on</span>
+                <span id="sum-place"></span>
+              </span>
+              <span id="sum-time-wrap" class="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.1px] tabular-nums">
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">schedule</span>
+                <span id="sum-time"></span>
+              </span>
+            </div>
+            <button type="button" data-go="1" class="text-xs font-semibold tracking-[0.1px] text-primary hover:underline">Edit</button>
+          </div>
+
+          <% if (error) { %>
+          <p role="alert" class="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-sm text-red-700"><%= error %></p>
+          <% } %>
+
+          <!-- Step 1: item and photo -->
+          <fieldset class="wizard-step flex flex-col gap-6" data-step="1">
+            <legend class="contents">
+              <span class="flex flex-col gap-1">
+                <span class="text-2xl leading-8 tracking-[-0.25px] font-bold text-ink">Step 1: What Did You Find?</span>
+                <span class="text-sm text-muted font-normal">Tell us what the item is. A clear photo helps the owner recognise it quickly.</span>
+              </span>
+            </legend>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="flex flex-col gap-1.5">
+                <span class="text-xs font-semibold tracking-[0.1px] text-ink">Category *</span>
+                <select name="category" id="category" required class="<%= field %>">
+                  <option value="">Choose a category</option>
+                  <% categories.forEach((c) => { %>
+                  <option value="<%= c.value %>" data-icon="<%= c.icon %>"<%= values.category === c.value ? " selected" : "" %>><%= c.label %></option>
+                  <% }) %>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="text-xs font-semibold tracking-[0.1px] text-ink">What Is It? *</span>
+                <input name="itemName" id="item-name" type="text" required maxlength="80" value="<%= values.itemName %>" placeholder="e.g., KNUST Student ID, black HP charger" class="<%= field %>">
+              </label>
+            </div>
+
+            <label class="flex flex-col gap-1.5">
+              <span class="text-xs font-semibold tracking-[0.1px] text-ink">Public Description</span>
+              <span class="text-sm text-muted">What anyone can see. Leave out names, ID numbers and anything only the owner would know.</span>
+              <textarea name="description" rows="3" maxlength="400" placeholder="e.g., Inside a clear plastic holder with a green lanyard." class="<%= field %> py-2.5"><%= values.description %></textarea>
+            </label>
+
+            <label class="min-h-[96px] px-4 py-4 rounded-xl border border-dashed border-slate-300 bg-bg text-muted hover:border-primary hover:text-primary focus-within:border-primary focus-within:text-primary flex flex-col sm:flex-row items-center justify-center gap-3 text-center cursor-pointer transition-colors">
+              <img id="photo-preview" alt="" class="hidden w-24 h-16 rounded-lg object-cover border border-border">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true" id="photo-icon">add_a_photo</span>
+              <span class="flex flex-col gap-0.5">
+                <span id="photo-label" class="text-sm font-semibold">+ Add a photo of the item (optional)</span>
+                <span class="text-xs">Sensitive details can be blurred automatically in step 3.</span>
+              </span>
+              <input id="photo" name="photo" type="file" accept="image/*" class="sr-only">
+            </label>
+
+            <div class="wizard-nav pt-5 border-t border-border flex flex-wrap items-center justify-between gap-3">
+              <a href="/" class="min-h-[44px] px-4 rounded-lg border border-slate-300 bg-surface text-sm font-semibold text-ink inline-flex items-center hover:border-primary">Cancel</a>
+              <button type="button" data-next class="min-h-[48px] px-6 rounded-lg bg-primary text-white text-sm font-semibold inline-flex items-center justify-center shadow-sm hover:bg-primary-hover transition-colors">Next: Location →</button>
+            </div>
+          </fieldset>
+
+          <!-- Step 2: where and when -->
+          <fieldset class="wizard-step flex flex-col gap-6" data-step="2">
+            <legend class="contents">
+              <span class="flex flex-col gap-1">
+                <span class="text-2xl leading-8 tracking-[-0.25px] font-bold text-ink">Step 2: Where and When Did You Find It?</span>
+                <span class="text-sm text-muted font-normal">This helps the owner retrace their steps and confirm it&#39;s theirs.</span>
+              </span>
+            </legend>
+
+            <label class="flex flex-col gap-1.5">
+              <span class="text-xs font-semibold tracking-[0.1px] text-ink">KNUST Location *</span>
+              <select name="location" id="location" required class="<%= field %>">
+                <option value="">Choose where you found it</option>
+                <% locationGroups.forEach((g) => { %>
+                <optgroup label="<%= g.group %>">
+                  <% g.places.forEach((p) => { %>
+                  <option value="<%= p.id %>"<%= values.location === p.id ? " selected" : "" %>><%= p.name %></option>
+                  <% }) %>
+                </optgroup>
+                <% }) %>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+              <span class="text-xs font-semibold tracking-[0.1px] text-ink">Exact Spot</span>
+              <input name="spot" id="spot" type="text" maxlength="120" value="<%= values.spot %>" placeholder="e.g., CoE Auditorium, near the back row" class="<%= field %>">
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="flex flex-col gap-1.5">
+                <span class="text-xs font-semibold tracking-[0.1px] text-ink">Date Found *</span>
+                <input name="date" id="date" type="date" required max="<%= today %>" value="<%= values.date %>" class="<%= field %> tabular-nums">
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="text-xs font-semibold tracking-[0.1px] text-ink">Time Found (approx.)</span>
+                <input name="time" id="time" type="time" value="<%= values.time %>" class="<%= field %> tabular-nums">
+              </label>
+            </div>
+
+            <div class="wizard-nav pt-5 border-t border-border flex flex-wrap items-center justify-between gap-3">
+              <button type="button" data-go="1" class="min-h-[44px] px-4 rounded-lg border border-slate-300 bg-surface text-sm font-semibold text-ink inline-flex items-center hover:border-primary">← Back to Item</button>
+              <button type="button" data-next class="min-h-[48px] px-6 rounded-lg bg-primary text-white text-sm font-semibold inline-flex items-center justify-center shadow-sm hover:bg-primary-hover transition-colors">Next: Privacy &amp; Handover →</button>
+            </div>
+          </fieldset>
+
+          <!-- Step 3: privacy and handover (the Stitch design) -->
+          <fieldset class="wizard-step flex flex-col gap-6" data-step="3">
+            <legend class="contents">
+              <span class="flex flex-col gap-1">
+                <span class="text-2xl leading-8 tracking-[-0.25px] font-bold text-ink">Step 3: Set Ownership Verification &amp; Handover</span>
+                <span class="text-sm text-muted font-normal">Protect the owner&#39;s privacy and choose where they can safely pick up their item.</span>
+              </span>
+            </legend>
+
+            <div class="bg-bg border border-border rounded-xl p-5 flex flex-col gap-4">
+              <label class="flex items-start justify-between gap-4 cursor-pointer pb-4 border-b border-border">
+                <span class="flex items-start gap-3">
+                  <span class="material-symbols-outlined text-[22px] text-primary shrink-0 mt-0.5" aria-hidden="true">shield_lock</span>
+                  <span class="flex flex-col gap-0.5">
+                    <span class="text-sm font-semibold text-ink">Auto-Mask Sensitive Details on Public Feed</span>
+                    <span class="text-sm text-muted">Automatically blurs ID reference numbers, student portraits, and serial numbers from public view.</span>
+                  </span>
+                </span>
+                <input type="checkbox" name="mask" value="on"<%= values.mask ? " checked" : "" %> class="size-5 mt-1 shrink-0 rounded accent-primary">
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-semibold text-ink">Set a Quick Ownership Question for Claimants *</span>
+                <span class="text-sm text-muted">Only the true owner will know this detail (e.g., last 4 digits of ID, phone wallpaper, or sticker inside bag).</span>
+                <input name="question" id="question" type="text" required maxlength="200" value="<%= values.question %>" class="<%= field %> min-h-[48px]">
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-xs font-semibold tracking-[0.1px] text-ink">Expected Answer (Hidden from public — speeds up approval)</span>
+                <input name="answer" id="answer" type="text" maxlength="120" value="<%= values.answer %>" placeholder="e.g., 8392" autocomplete="off" class="<%= field %> tabular-nums">
+              </label>
+            </div>
+
+            <fieldset class="flex flex-col gap-3">
+              <legend class="mb-3 text-sm font-semibold text-ink">Choose Where the Item Will Be Held</legend>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+                <div class="group rounded-xl p-4 flex flex-col justify-between gap-3 border border-border bg-surface has-[input:checked]:border-2 has-[input:checked]:border-primary has-[input:checked]:bg-primary-soft transition-colors">
+                  <label class="flex flex-col gap-2 cursor-pointer">
+                    <span class="flex items-center justify-between gap-2">
+                      <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">security</span>
+                      <span class="px-2 py-0.5 rounded-full bg-primary text-white text-xs font-semibold tracking-[0.1px]">MOST SECURE</span>
+                    </span>
+                    <span class="flex items-start gap-2">
+                      <input type="radio" name="custody" value="safepoint"<%= values.custody !== "self" ? " checked" : "" %> class="mt-1 size-4 shrink-0 accent-primary">
+                      <span>
+                        <span class="block text-base font-semibold text-ink">Drop at a Campus Safe Point</span>
+                        <span class="block text-sm text-muted">Leave it with a Hall Porter, Library Desk, or Campus Security.</span>
+                      </span>
+                    </span>
+                  </label>
+                  <label class="hidden group-has-[input:checked]:block">
+                    <span class="sr-only">Safe point</span>
+                    <select name="safepoint" class="<%= field %>">
+                      <% safePoints.forEach((p) => { %>
+                      <option<%= values.safepoint === p ? " selected" : "" %>><%= p %></option>
+                      <% }) %>
+                    </select>
+                  </label>
+                </div>
+
+                <label class="rounded-xl p-4 flex flex-col gap-2 cursor-pointer border border-border bg-surface has-[input:checked]:border-2 has-[input:checked]:border-primary has-[input:checked]:bg-primary-soft transition-colors">
+                  <span class="material-symbols-outlined text-[22px] text-muted" aria-hidden="true">person_check</span>
+                  <span class="flex items-start gap-2">
+                    <input type="radio" name="custody" value="self"<%= values.custody === "self" ? " checked" : "" %> class="mt-1 size-4 shrink-0 accent-primary">
+                    <span>
+                      <span class="block text-base font-semibold text-ink">Keep With Me Until Claimed</span>
+                      <span class="block text-sm text-muted">You&#39;ll approve the owner&#39;s answer first, then meet at a public campus spot.</span>
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="flex flex-col gap-1.5">
+                <span class="text-xs font-semibold tracking-[0.1px] text-ink">Your Name *</span>
+                <input name="finderName" type="text" required autocomplete="name" maxlength="80" value="<%= values.finderName %>" placeholder="e.g., Kofi Mensah" class="<%= field %>">
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="text-xs font-semibold tracking-[0.1px] text-ink">KNUST Email or Phone *</span>
+                <input name="contact" type="text" required autocomplete="email" maxlength="120" value="<%= values.contact %>" placeholder="e.g., name@st.knust.edu.gh" class="<%= field %>">
+              </label>
+            </div>
+
+            <div class="wizard-nav pt-5 border-t border-border flex flex-wrap items-center justify-between gap-3">
+              <button type="button" data-go="2" class="min-h-[44px] px-4 rounded-lg border border-slate-300 bg-surface text-sm font-semibold text-ink inline-flex items-center hover:border-primary">← Back to Location</button>
+              <button type="submit" class="min-h-[48px] px-6 rounded-lg bg-primary text-white text-sm font-semibold inline-flex items-center justify-center shadow-sm hover:bg-primary-hover transition-colors">Publish Found Item →</button>
+            </div>
+          </fieldset>
+        </form>
+        <script type="application/json" id="suggested-questions"><%- JSON.stringify(suggestedQuestions).replace(/</g, "\\u003c") %></script>
+        <% } %>
+      </section>
+
+      <div class="flex items-center justify-center gap-2 text-muted text-center max-w-[760px]">
+        <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">lock</span>
+        <p class="text-sm">Thank you for helping the KNUST community. Your phone number stays private until you approve a verified claim.</p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const DRAFT_KEY = "tekfind-found-draft";
+      const form = document.getElementById("wizard");
+      if (!form) { localStorage.removeItem(DRAFT_KEY); return; } // published: the draft is done
+
+      const $ = (id) => document.getElementById(id);
+      const steps = [...form.querySelectorAll(".wizard-step")];
+      const questions = JSON.parse($("suggested-questions").textContent);
+      let current = 1;
+
+      // Save & Exit: keep typed answers in this browser (not the photo) and restore them next time.
+      const saveDraft = () => {
+        const data = Object.fromEntries([...new FormData(form)].filter(([k, v]) => typeof v === "string"));
+        data.mask = form.mask.checked ? "on" : "";
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+      };
+      const hasServerValues = form.querySelector('[role="alert"]');
+      const draft = !hasServerValues && JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+      if (draft) {
+        Object.entries(draft).forEach(([name, value]) => {
+          const el = form.elements[name];
+          if (!el) return;
+          if (el instanceof RadioNodeList) { el.value = value; }
+          else if (el.type === "checkbox") { el.checked = value === "on"; }
+          else { el.value = value; }
+        });
+      }
+      form.addEventListener("input", saveDraft);
+      form.addEventListener("change", saveDraft);
+      $("save-exit").addEventListener("click", saveDraft);
+
+      function formatWhen() {
+        const date = form.date.value, time = form.time.value;
+        if (!date) return "";
+        const today = new Date().toLocaleDateString("en-CA");
+        const day = date === today ? "Today" : new Date(date + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+        if (!time) return day;
+        const t = new Date(`${date}T${time}`).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+        return `${day}, ${t}`;
+      }
+
+      function updateSummary() {
+        const cat = form.category.selectedOptions[0];
+        const place = form.location.selectedOptions[0];
+        const item = form.itemName.value.trim();
+        $("sum-item").textContent = item && cat.value ? `${item} (${cat.textContent})` : item || (cat.value ? cat.textContent : "");
+        $("sum-icon").textContent = cat.dataset.icon || "category";
+        const spot = form.spot.value.trim();
+        $("sum-place").textContent = place.value ? `Found at ${place.textContent}${spot ? ` (${spot})` : ""}` : "";
+        $("sum-place-wrap").classList.toggle("hidden", !place.value || current < 3);
+        $("sum-time").textContent = formatWhen();
+        $("sum-time-wrap").classList.toggle("hidden", !form.date.value || current < 3);
+      }
+
+      function setStepper() {
+        document.querySelectorAll(".step-item").forEach((li) => {
+          const n = Number(li.dataset.step);
+          const done = n < current, on = n === current;
+          const dot = li.querySelector(".step-dot");
+          dot.className = "step-dot w-6 h-6 rounded-full text-xs font-semibold inline-flex items-center justify-center tabular-nums " +
+            (done ? "bg-success text-white" : on ? "bg-primary text-white" : "border border-slate-300 text-muted");
+          li.querySelector(".step-num").classList.toggle("hidden", done);
+          li.querySelector(".step-check").classList.toggle("hidden", !done);
+          li.querySelector(".step-label").className = "step-label text-xs font-semibold tracking-[0.1px] " + (on ? "text-ink" : "text-muted");
+          if (on) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+        });
+        document.querySelectorAll(".step-line").forEach((line, i) => {
+          line.className = "step-line block w-8 h-0.5 " + (i + 1 < current ? "bg-primary" : "bg-slate-300");
+        });
+        $("mobile-step").textContent = current;
+      }
+
+      function show(n) {
+        current = n;
+        steps.forEach((s) => s.classList.toggle("hidden", Number(s.dataset.step) !== n));
+        const summary = $("summary");
+        summary.classList.toggle("hidden", n === 1);
+        summary.classList.toggle("flex", n !== 1);
+        if (n === 3 && !form.question.value.trim()) {
+          form.question.value = questions[form.category.value] || questions.default;
+          saveDraft();
+        }
+        updateSummary();
+        setStepper();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        const first = steps[n - 1].querySelector("input:not([type=hidden]):not([type=radio]):not([type=checkbox]), select, textarea");
+        if (first) first.focus({ preventScroll: true });
+      }
+
+      // Only move on when the fields in this step are filled in correctly.
+      const stepIsValid = (n) => [...steps[n - 1].querySelectorAll("input, select, textarea")].every((el) => el.checkValidity() || (el.reportValidity(), false));
+
+      form.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => { if (stepIsValid(current)) show(current + 1); }));
+      form.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => show(Number(b.dataset.go))));
+      form.addEventListener("submit", (e) => {
+        for (let n = 1; n <= 3; n++) {
+          if (!stepIsValid(n)) { e.preventDefault(); if (n !== current) { show(n); stepIsValid(n); } return; }
+        }
+      });
+
+      // Photo preview and name
+      const photo = $("photo");
+      photo.addEventListener("change", () => {
+        const file = photo.files[0];
+        const preview = $("photo-preview");
+        if (preview.src) URL.revokeObjectURL(preview.src);
+        preview.classList.toggle("hidden", !file);
+        $("photo-icon").classList.toggle("hidden", !!file);
+        if (file) preview.src = URL.createObjectURL(file);
+        $("photo-label").textContent = file ? `Attached: ${file.name}` : "+ Add a photo of the item (optional)";
+      });
+
+      show(Number(form.dataset.startStep) || 1);
+    })();
+  </script>
+</body>
+</html>

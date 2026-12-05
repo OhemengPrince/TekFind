@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include("../partials/head", { title: alert.title }) %>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-bg text-ink font-sans antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- Top navigation (same as Browse, with Browse Items active) -->
+    <header class="sticky top-0 z-30 bg-white/55 backdrop-blur-xl backdrop-saturate-150 border-b border-white/50 shadow-[0_1px_12px_rgba(15,23,42,0.06)]">
+      <div class="max-w-[1280px] mx-auto px-4 md:px-8 h-16 grid grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-4">
+        <a href="/" class="justify-self-start flex items-center gap-2.5 shrink-0">
+          <span class="w-9 h-9 rounded-lg bg-primary text-white inline-flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">my_location</span>
+          </span>
+          <span class="text-base font-semibold text-ink tracking-tight">TekFind</span>
+          <span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold tracking-[0.1px]">KNUST</span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden lg:flex items-center justify-center gap-8 h-16">
+          <a href="/" class="h-full inline-flex items-center text-sm font-semibold text-slate-600 hover:text-primary border-b-2 border-transparent transition-colors">Home</a>
+          <a href="/browse" aria-current="page" class="h-full inline-flex items-center text-sm font-semibold text-primary border-b-2 border-primary">Browse Items</a>
+          <a href="/drop-off-points" class="h-full inline-flex items-center text-sm font-semibold text-slate-600 hover:text-primary border-b-2 border-transparent transition-colors">Campus Drop-Off Points</a>
+        </nav>
+
+        <div class="justify-self-end flex items-center gap-2 shrink-0">
+          <a href="/activity" class="hidden sm:inline-flex min-h-[44px] px-3 rounded-lg text-sm font-semibold text-slate-600 hover:text-ink hover:bg-slate-100 items-center">My Activity</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1280px] w-full mx-auto px-4 md:px-8 py-6 flex flex-col gap-6">
+      <!-- Back link, breadcrumb and share -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="/browse" class="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-primary">← Back to Browse Items</a>
+          <span class="hidden sm:inline text-slate-300" aria-hidden="true">|</span>
+          <nav aria-label="Breadcrumb" class="hidden sm:flex items-center gap-1.5 text-xs font-semibold tracking-[0.1px] text-muted">
+            <a href="/" class="hover:text-primary">Home</a>
+            <span aria-hidden="true">/</span>
+            <a href="/browse" class="hover:text-primary">Browse Items</a>
+            <span aria-hidden="true">/</span>
+            <span><%= alert.categoryLabel %></span>
+            <span aria-hidden="true">/</span>
+            <span class="text-ink tabular-nums" aria-current="page">Alert #<%= alert.id %></span>
+          </nav>
+        </div>
+        <button type="button" id="share" class="min-h-[44px] px-3.5 rounded-lg border border-border bg-surface text-xs font-semibold tracking-[0.1px] text-ink hover:border-primary inline-flex items-center gap-1.5 transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">share</span>
+          <span id="share-label" aria-live="polite">Share Alert Link</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: the owner's lost report -->
+        <section class="lg:col-span-7 bg-surface border border-border rounded-xl p-5 shadow-sm flex flex-col gap-5">
+          <div class="bg-accent-soft border border-accent/30 rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-full bg-accent text-ink text-xs font-semibold tracking-[0.1px]">LOST ALERT • ACTIVELY SEARCHING</span>
+            <span class="text-xs font-semibold tracking-[0.1px] text-amber-800">Posted <%= alert.when.toLowerCase() %> by <%= alert.owner %> (Verified KNUST Student)</span>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <h1 class="text-2xl leading-8 tracking-[-0.25px] font-bold text-ink text-balance"><%= alert.fullTitle %></h1>
+            <% if (alert.image) { %>
+            <div class="relative aspect-[16/9] rounded-lg overflow-hidden bg-slate-100 border border-border">
+              <img src="<%= alert.image %>" alt="<%= alert.alt %>" class="w-full h-full object-cover">
+              <span class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-ink/80 text-white text-xs font-semibold tracking-[0.1px]">Reference Photo provided by owner</span>
+            </div>
+            <% } else { %>
+            <div class="aspect-[16/9] rounded-lg bg-accent-soft/50 border border-border flex flex-col items-center justify-center gap-2 text-amber-800">
+              <span class="material-symbols-outlined text-[56px]" aria-hidden="true"><%= alert.icon %></span>
+              <span class="text-xs font-semibold tracking-[0.1px]">No reference photo provided</span>
+            </div>
+            <% } %>
+          </div>
+
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <% [
+              ["location_on", "Last Seen Location", alert.lastSeen, true],
+              ["schedule", "Date & Time Lost", alert.lostAt, true],
+              [alert.icon, "Category & Brand", alert.categoryDetail, true],
+              ["fact_check", "Distinguishing Marks", alert.marks, false],
+            ].forEach(([icon, label, value, strong]) => { %>
+            <div class="bg-bg border border-border rounded-lg p-3.5 flex items-start gap-3">
+              <span class="material-symbols-outlined text-[20px] text-amber-800 shrink-0 mt-0.5" aria-hidden="true"><%= icon %></span>
+              <div>
+                <dt class="text-xs font-semibold tracking-[0.1px] text-muted"><%= label %></dt>
+                <dd class="text-sm text-ink tabular-nums<%= strong ? ' font-semibold' : '' %>"><%= value %></dd>
+              </div>
+            </div>
+            <% }) %>
+          </dl>
+
+          <div class="bg-surface border border-border border-l-4 border-l-accent rounded-lg p-4 flex flex-col gap-1.5">
+            <h2 class="text-xs font-semibold text-amber-800 uppercase tracking-wider">Message from Owner</h2>
+            <p class="text-sm text-ink"><%= alert.message %></p>
+          </div>
+        </section>
+
+        <!-- Right: "I found this" response -->
+        <aside class="lg:col-span-5 lg:sticky lg:top-20 bg-surface border border-border rounded-xl p-6 shadow-md flex flex-col gap-5">
+          <% if (notified) { %>
+          <div class="flex flex-col items-center text-center gap-4 py-4" role="status">
+            <span class="w-14 h-14 rounded-full bg-primary-soft text-primary inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[30px]" aria-hidden="true">check_circle</span>
+            </span>
+            <div class="flex flex-col gap-1">
+              <h2 class="text-2xl leading-8 tracking-[-0.25px] font-bold text-ink">Owner Notified!</h2>
+              <% if (values.handover === "drop") { %>
+              <p class="text-sm text-muted"><%= alert.owner %> has been alerted with your handover details at <%= values.dropoff %>. Thank you for helping a fellow Tek student!</p>
+              <% } else { %>
+              <p class="text-sm text-muted"><%= alert.owner %> has been alerted and will contact you to arrange a pickup at a public campus spot. Thank you for helping a fellow Tek student!</p>
+              <% } %>
+            </div>
+            <a href="/lost/<%= alert.id %>" class="min-h-[44px] px-4 rounded-lg border border-border text-sm font-semibold text-ink hover:border-primary inline-flex items-center">Back to Response Form</a>
+          </div>
+          <% } else { %>
+          <div class="flex flex-col gap-2">
+            <span class="w-10 h-10 rounded-lg bg-primary-soft text-primary inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">volunteer_activism</span>
+            </span>
+            <h2 class="text-2xl leading-8 tracking-[-0.25px] font-bold text-ink">Did You Find This Item?</h2>
+            <p class="text-sm text-muted">Let <%= alert.ownerFirst %> know right away and choose how you&#39;d like to hand it over safely.</p>
+          </div>
+
+          <form action="/lost/<%= alert.id %>/found" method="post" class="flex flex-col gap-4">
+            <% if (error) { %>
+            <p role="alert" class="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-sm text-red-700"><%= error %></p>
+            <% } %>
+
+            <label class="flex flex-col gap-1.5">
+              <span class="text-xs font-semibold tracking-[0.1px] text-ink">Exact Spot Found on Campus *</span>
+              <input name="spot" type="text" required value="<%= values.spot %>" placeholder="e.g., Inside Brunei Shuttle #4, near Commercial Area" class="min-h-[44px] w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+            </label>
+
+            <fieldset class="flex flex-col gap-2.5">
+              <legend class="mb-2.5 text-xs font-semibold tracking-[0.1px] text-ink">Choose Safe Handover Method</legend>
+
+              <div class="group rounded-xl p-3.5 flex flex-col gap-2.5 border border-border bg-surface has-[input:checked]:border-2 has-[input:checked]:border-primary has-[input:checked]:bg-primary-soft transition-colors">
+                <label class="flex items-start gap-2.5 cursor-pointer">
+                  <input type="radio" name="handover" value="drop" <%= values.handover !== "self" ? "checked" : "" %> class="mt-0.5 size-4 shrink-0 accent-primary">
+                  <span class="text-sm font-semibold text-ink">Drop at a Verified Campus Point (Recommended)</span>
+                </label>
+                <label class="hidden group-has-[input:checked]:block">
+                  <span class="sr-only">Drop-off point</span>
+                  <select name="dropoff" class="min-h-[44px] w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-ink focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+                    <% Object.entries(dropOffPoints).forEach(([group, points]) => { %>
+                    <optgroup label="<%= group %>">
+                      <% points.forEach((p) => { %>
+                      <option<%= p === values.dropoff ? " selected" : "" %>><%= p %></option>
+                      <% }) %>
+                    </optgroup>
+                    <% }) %>
+                  </select>
+                </label>
+              </div>
+
+              <label class="rounded-xl p-3.5 flex items-start gap-2.5 cursor-pointer border border-border bg-surface has-[input:checked]:border-2 has-[input:checked]:border-primary has-[input:checked]:bg-primary-soft transition-colors">
+                <input type="radio" name="handover" value="self" <%= values.handover === "self" ? "checked" : "" %> class="mt-0.5 size-4 shrink-0 accent-primary">
+                <span class="flex flex-col gap-0.5">
+                  <span class="text-sm font-semibold text-ink">Keep With Me &amp; Coordinate Pickup</span>
+                  <span class="text-sm text-muted">Meet at a public campus spot (Library, Comm Area, Hall Gate)</span>
+                </span>
+              </label>
+            </fieldset>
+
+            <label class="min-h-[44px] px-3.5 py-2.5 rounded-lg border border-dashed border-slate-300 bg-bg text-muted hover:border-primary hover:text-primary focus-within:border-primary focus-within:text-primary text-xs font-semibold tracking-[0.1px] inline-flex items-center justify-center gap-2 text-center cursor-pointer transition-colors">
+              <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">add_a_photo</span>
+              <span id="photo-label">+ Upload a quick photo of the found item (Optional, helps owner confirm)</span>
+              <input id="photo" name="photo" type="file" accept="image/*" class="sr-only">
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+              <span class="text-xs font-semibold tracking-[0.1px] text-ink">Your Name &amp; Phone / KNUST Email *</span>
+              <input name="contact" type="text" required value="<%= values.contact %>" placeholder="e.g., Ama S. • 055 XXX XXXX" class="min-h-[44px] w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+            </label>
+
+            <button type="submit" class="w-full min-h-[48px] px-5 py-3 rounded-lg bg-primary text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:bg-primary-hover transition-colors">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications_active</span>
+              <span>Notify Owner &amp; Confirm Match</span>
+            </button>
+
+            <p class="text-xs text-muted text-center">The owner will receive an instant alert with your chosen handover location.</p>
+          </form>
+          <% } %>
+        </aside>
+      </div>
+
+      <!-- Other lost alerts -->
+      <% if (others.length) { %>
+      <section class="pt-4 flex flex-col gap-4">
+        <h2 class="text-2xl leading-8 tracking-[-0.25px] font-bold text-ink"><%= othersHeading %></h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+          <% others.forEach((o) => { %>
+          <a href="/lost/<%= o.id %>" class="bg-surface border border-border rounded-xl p-4 shadow-sm hover:border-primary flex flex-col gap-2 transition-colors">
+            <span class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-accent-soft text-accent text-xs font-semibold tracking-[0.1px]">LOST ALERT</span>
+              <span class="text-xs font-semibold tracking-[0.1px] text-muted tabular-nums"><%= o.when %></span>
+            </span>
+            <span class="text-sm font-semibold text-ink"><%= o.title %></span>
+            <span class="text-sm text-muted"><%= o.lastSeen %></span>
+          </a>
+          <% }) %>
+        </div>
+      </section>
+      <% } %>
+    </main>
+
+    <%- include("../partials/footer") %>
+  </div>
+
+  <script>
+    (() => {
+      // Share: copy this page's address
+      const label = document.getElementById("share-label");
+      document.getElementById("share").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(location.href);
+          label.textContent = "Alert Link Copied!";
+        } catch {
+          label.textContent = "Copy the link from the address bar";
+        }
+        setTimeout(() => (label.textContent = "Share Alert Link"), 2000);
+      });
+
+      // Show the chosen photo's name
+      const photo = document.getElementById("photo");
+      if (photo) photo.addEventListener("change", () => {
+        document.getElementById("photo-label").textContent = photo.files[0]
+          ? `Attached: ${photo.files[0].name}`
+          : "+ Upload a quick photo of the found item (Optional, helps owner confirm)";
+      });
+    })();
+  </script>
+</body>
+</html>

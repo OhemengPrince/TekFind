@@ -1,0 +1,44 @@
+# ---------- Dependencies ----------
+# Reinstalled with `npm install`
+node_modules/
+
+# ---------- Secrets & local settings ----------
+# Never commit real passwords, keys or email logins.
+# .env.example (with empty values) IS committed so others know what to fill in.
+.env
+.env.*
+!.env.example
+
+# ---------- Build output ----------
+# Tailwind generates this from src/input.css (`npm run dev` or `npm run build:css`)
+public/css/output.css
+
+# ---------- User uploads ----------
+# Photos students upload when reporting items. Keep the folder, not the files.
+uploads/*
+!uploads/.gitkeep
+
+# ---------- Logs ----------
+logs/
+*.log
+npm-debug.log*
+
+# ---------- OS files ----------
+# Windows
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+# macOS
+.DS_Store
+
+# ---------- Editors & tools ----------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+# Claude Code: personal settings stay local (shared project settings can be committed)
+.claude/settings.local.json
+
+# ---------- Misc ----------
+coverage/
+*.tmp

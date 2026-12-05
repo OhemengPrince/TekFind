@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include("../partials/head", { title: "My Activity" }) %>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-bg text-ink font-sans antialiased">
+  <%
+    // Mini progress tracker: steps = [[label, state]], state is "done", "now" or "todo"; tone is "primary" or "accent"
+    const tracker = (steps, tone) => steps.map(([label, state], i) => {
+      const dot = state === "done" ? "bg-success" : state === "now" ? (tone === "accent" ? "bg-accent" : "bg-primary") : "bg-slate-300";
+      const text = state === "done" ? "text-success" : state === "now" ? (tone === "accent" ? "text-amber-800" : "text-primary") : "text-muted";
+      const line = i === 0 ? "" : `<span class="w-4 h-0.5 ${state === "todo" ? "bg-slate-300" : state === "now" && tone === "accent" ? "bg-accent" : "bg-success"}" aria-hidden="true"></span>`;
+      return `${line}<li class="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.1px] ${text}"${state === "now" ? ' aria-current="step"' : ""}><span class="w-2.5 h-2.5 rounded-full ${dot}" aria-hidden="true"></span><span>${label}</span></li>`;
+    }).join("");
+  %>
+  <div class="min-h-screen flex flex-col">
+    <!-- Top navigation (My Activity active) -->
+    <header class="sticky top-0 z-30 bg-white/55 backdrop-blur-xl backdrop-saturate-150 border-b border-white/50 shadow-[0_1px_12px_rgba(15,23,42,0.06)]">
+      <div class="max-w-[1280px] mx-auto px-4 md:px-8 h-16 grid grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-4">
+        <a href="/" class="justify-self-start flex items-center gap-2.5 shrink-0">
+          <span class="w-9 h-9 rounded-lg bg-primary text-white inline-flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">my_location</span>
+          </span>
+          <span class="text-base font-semibold text-ink tracking-tight">TekFind</span>
+          <span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold tracking-[0.1px]">KNUST</span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden lg:flex items-center justify-center gap-8 h-16">
+          <a href="/" class="h-full inline-flex items-center text-sm font-semibold text-slate-600 hover:text-primary border-b-2 border-transparent transition-colors">Home</a>
+          <a href="/browse" class="h-full inline-flex items-center text-sm font-semibold text-slate-600 hover:text-primary border-b-2 border-transparent transition-colors">Browse Items</a>
+          <a href="/drop-off-points" class="h-full inline-flex items-center text-sm font-semibold text-slate-600 hover:text-primary border-b-2 border-transparent transition-colors">Campus Drop-Off Points</a>
+        </nav>
+
+        <div class="justify-self-end flex items-center gap-2 shrink-0">
+          <a href="/activity" aria-current="page" class="hidden sm:inline-flex min-h-[44px] px-3.5 rounded-full bg-primary-soft text-primary text-sm font-semibold items-center">My Activity</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1280px] w-full mx-auto px-4 md:px-8 py-8 flex flex-col gap-6">
+      <section class="flex flex-col gap-5">
+        <div class="flex flex-col gap-1">
+          <h1 class="text-2xl leading-8 tracking-[-0.25px] font-bold text-ink">My Campus Activity &amp; Handovers</h1>
+          <p class="text-sm text-muted">Track your ownership claims, active lost alerts, and items you&#39;ve helped return.</p>
+        </div>
+
+        <div role="tablist" aria-label="Activity" class="flex flex-nowrap items-center gap-6 border-b border-border overflow-x-auto [scrollbar-width:none]">
+          <% [
+            ["claims", `My Claims & Pickups (${claims.length})`, false],
+            ["found", `Items I Found (${foundReviews.length})`, foundReviews.length > 0],
+            ["lost", `My Lost Alerts (${myLostAlerts.length})`, false],
+            ["history", `Recovered History (${history.length})`, false],
+          ].forEach(([key, label, dot], i) => { %>
+          <a role="tab" href="#<%= key %>" id="tab-<%= key %>" data-tab="<%= key %>" aria-controls="<%= key %>" aria-selected="<%= i === 0 %>" class="act-tab shrink-0 whitespace-nowrap min-h-[44px] pb-3 -mb-px border-b-2 text-sm font-semibold tabular-nums inline-flex items-end gap-2 transition-colors <%= i === 0 ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-primary' %>">
+            <span><%= label %></span>
+            <% if (dot) { %><span class="w-2 h-2 mb-1.5 rounded-full bg-accent" role="img" aria-label="needs your review"></span><% } %>
+          </a>
+          <% }) %>
+        </div>
+      </section>
+
+      <!-- Tab 1: my claims and pickups -->
+      <section id="claims" role="tabpanel" aria-labelledby="tab-claims" class="act-panel w-full max-w-[960px] mx-auto flex flex-col gap-5">
+        <% claims.forEach((c) => { %>
+        <% if (c.status === "ready") { %>
+        <article class="claim-card bg-surface border border-border border-l-4 border-l-primary rounded-xl p-5 md:p-6 shadow-sm flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="status-badge px-3 py-1 rounded-full bg-primary-soft text-primary text-xs font-semibold tracking-[0.1px]">OWNERSHIP VERIFIED • READY FOR PICKUP</span>
+            <span class="text-xs font-semibold tracking-[0.1px] text-muted tabular-nums"><%= c.time %></span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+            <div class="md:col-span-7 flex flex-col gap-4">
+              <div class="flex items-center gap-3.5">
+                <span class="relative w-16 h-12 rounded-lg overflow-hidden bg-slate-100 shrink-0">
+                  <img src="<%= c.item.image %>" alt="<%= c.item.alt %>" class="w-full h-full object-cover<%= c.item.blurred ? ' blur-sm scale-110' : '' %>">
+                </span>
+                <div>
+                  <h2 class="text-base font-semibold text-ink tabular-nums"><a href="/items/<%= c.item.id %>" class="hover:text-primary"><%= c.item.title %> (#<%= c.item.id %>)</a></h2>
+                  <p class="text-sm text-muted">Held at: <%= c.item.holder %></p>
+                </div>
+              </div>
+              <ol class="tracker flex flex-wrap items-center gap-3 pt-1" aria-label="Claim progress"><%- tracker([["Claim Submitted", "done"], ["Ownership Verified", "done"], ["Ready for Pickup", "now"]]) %></ol>
+              <a href="/drop-off-points<%= c.item.dropOffId ? "#" + c.item.dropOffId : "" %>" class="text-sm font-semibold text-primary hover:underline w-fit">View Drop-Off Hours &amp; Directions →</a>
+            </div>
+
+            <div class="md:col-span-5 bg-primary-soft border border-dashed border-primary/40 rounded-xl p-4 text-center flex flex-col items-center gap-1.5">
+              <span class="text-xs font-semibold text-primary uppercase tracking-wider">Your Handover Pickup Code</span>
+              <p class="font-mono font-bold text-2xl leading-8 text-ink tracking-widest tabular-nums" aria-label="Pickup code <%= c.pickupCode.split('').join(' ') %>"><%= c.pickupCode.replace("-", " - ") %></p>
+              <p class="text-xs text-muted">Show this code + your portal/ID at the desk to collect.</p>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-border flex justify-end">
+            <button type="button" data-action="collected" class="min-h-[44px] px-5 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors disabled:bg-slate-100 disabled:text-muted disabled:cursor-not-allowed">✓ Confirm I Collected My Item</button>
+          </div>
+        </article>
+        <% } else { %>
+        <article class="claim-card bg-surface border border-border rounded-xl p-5 md:p-6 shadow-sm flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="status-badge px-3 py-1 rounded-full bg-accent-soft text-amber-800 text-xs font-semibold tracking-[0.1px]">AWAITING FINDER REVIEW</span>
+            <span class="text-xs font-semibold tracking-[0.1px] text-muted tabular-nums"><%= c.time %></span>
+          </div>
+
+          <div class="flex items-center gap-3.5">
+            <span class="relative w-16 h-12 rounded-lg overflow-hidden bg-slate-100 shrink-0">
+              <img src="<%= c.item.image %>" alt="<%= c.item.alt %>" class="w-full h-full object-cover<%= c.item.blurred ? ' blur-sm scale-110' : '' %>">
+            </span>
+            <div>
+              <h2 class="text-base font-semibold text-ink tabular-nums"><a href="/items/<%= c.item.id %>" class="hover:text-primary"><%= c.item.title %> (#<%= c.item.id %>)</a></h2>
+              <p class="text-sm text-muted">Found at <%= c.item.place %> • <%= c.item.atDropOff ? "Held at " + c.item.holder : "Currently with Verified Finder" %></p>
+            </div>
+          </div>
+
+          <div class="bg-bg border border-border rounded-lg p-3.5">
+            <p class="text-sm text-ink"><strong class="font-semibold text-muted">Your Verification Answer:</strong> &lsquo;<%= c.answer %>&rsquo;</p>
+          </div>
+
+          <ol class="tracker flex flex-wrap items-center gap-3" aria-label="Claim progress"><%- tracker([["Claim Submitted", "done"], ["Finder Reviewing Answer", "now"], ["Unlock Pickup Details", "todo"]], "accent") %></ol>
+
+          <div class="card-actions pt-4 border-t border-border flex items-center justify-between gap-3">
+            <a href="/items/<%= c.item.id %>" class="min-h-[44px] px-3 rounded-lg text-sm font-semibold text-muted hover:text-ink hover:bg-slate-100 inline-flex items-center">Edit My Answer</a>
+            <button type="button" data-action="withdraw" class="min-h-[44px] px-3 rounded-lg text-xs font-semibold tracking-[0.1px] text-muted hover:text-ink underline">Withdraw Claim</button>
+          </div>
+        </article>
+        <% } %>
+        <% }) %>
+
+        <% if (foundReviews.length) { %>
+        <aside class="bg-primary-soft border border-primary/20 rounded-xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-[22px] text-primary shrink-0 mt-0.5" aria-hidden="true">notifications_active</span>
+            <p class="text-sm text-ink"><strong class="font-semibold text-primary">Action Needed on an Item You Found:</strong> A student answered your verification question for &lsquo;<%= foundReviews[0].item.title %>&rsquo;.</p>
+          </div>
+          <a href="#found" data-tab-link="found" class="min-h-[44px] px-4 rounded-lg border border-primary bg-surface text-sm font-semibold text-primary hover:bg-primary hover:text-white transition-colors shrink-0 inline-flex items-center">Review Claimant Answer →</a>
+        </aside>
+        <% } %>
+      </section>
+
+      <!-- Tab 2: items I found -->
+      <section id="found" role="tabpanel" aria-labelledby="tab-found" class="act-panel w-full max-w-[960px] mx-auto flex flex-col gap-4">
+        <% foundReviews.forEach((r) => { %>
+        <article class="review-card bg-surface border border-border rounded-xl p-5 md:p-6 shadow-sm flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="status-badge px-3 py-1 rounded-full bg-accent-soft text-amber-800 text-xs font-semibold tracking-[0.1px]">1 CLAIMANT ANSWER TO REVIEW</span>
+            <span class="text-xs font-semibold tracking-[0.1px] text-muted tabular-nums"><%= r.time %></span>
+          </div>
+          <div class="flex items-center gap-3.5">
+            <img src="<%= r.item.image %>" alt="<%= r.item.alt %>" class="w-16 h-12 rounded-lg object-cover shrink-0">
+            <div>
+              <h2 class="text-base font-semibold text-ink tabular-nums"><a href="/items/<%= r.item.id %>" class="hover:text-primary"><%= r.item.title %> (#<%= r.item.id %>)</a></h2>
+              <p class="text-sm text-muted">Your question: &lsquo;<%= r.item.question %>&rsquo;</p>
+            </div>
+          </div>
+          <div class="bg-bg border border-border rounded-lg p-3.5">
+            <p class="text-sm text-ink"><strong class="font-semibold text-muted">Claimant answered:</strong> &ldquo;<%= r.answer %>&rdquo;</p>
+          </div>
+          <div class="card-actions flex flex-wrap gap-3">
+            <button type="button" data-action="approve" class="min-h-[44px] px-4 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors">Approve &amp; Share Pickup</button>
+            <button type="button" data-action="decline" class="min-h-[44px] px-4 rounded-lg border border-border text-sm font-semibold text-ink hover:border-primary">Decline</button>
+          </div>
+        </article>
+        <% }) %>
+        <% if (!foundReviews.length) { %>
+        <p class="text-sm text-muted text-center py-8">Nothing to review. <a href="/report/found" class="font-semibold text-primary hover:underline">Report a found item</a></p>
+        <% } %>
+      </section>
+
+      <!-- Tab 3: my lost alerts -->
+      <section id="lost" role="tabpanel" aria-labelledby="tab-lost" class="act-panel w-full max-w-[960px] mx-auto flex flex-col gap-4">
+        <% myLostAlerts.forEach((a) => { %>
+        <article class="alert-card bg-surface border border-border border-l-4 border-l-accent rounded-xl p-5 md:p-6 shadow-sm flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="status-badge px-3 py-1 rounded-full bg-accent-soft text-amber-800 text-xs font-semibold tracking-[0.1px]">LOST ALERT • ACTIVELY SEARCHING</span>
+            <span class="text-xs font-semibold tracking-[0.1px] text-muted tabular-nums">Posted <%= a.when.toLowerCase() %></span>
+          </div>
+          <div class="flex items-center gap-3.5">
+            <% if (a.image) { %>
+            <img src="<%= a.image %>" alt="<%= a.alt %>" class="w-16 h-12 rounded-lg object-cover shrink-0">
+            <% } else { %>
+            <span class="w-16 h-12 rounded-lg bg-accent-soft/60 text-amber-800 inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[24px]" aria-hidden="true"><%= a.icon %></span></span>
+            <% } %>
+            <div>
+              <h2 class="text-base font-semibold text-ink tabular-nums"><a href="/lost/<%= a.id %>" class="hover:text-primary"><%= a.fullTitle %> (#<%= a.id %>)</a></h2>
+              <p class="text-sm text-muted">Last seen: <%= a.lastSeen %></p>
+            </div>
+          </div>
+          <p class="text-sm text-ink"><span class="material-symbols-outlined text-[18px] text-primary align-[-4px]" aria-hidden="true">notifications_active</span> Smart Auto-Match is on. No matching found items yet — we&#39;ll alert you the moment one is reported.</p>
+          <div class="card-actions pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3">
+            <a href="/lost/<%= a.id %>" class="min-h-[44px] px-3 rounded-lg text-sm font-semibold text-primary hover:underline inline-flex items-center">View Alert →</a>
+            <button type="button" data-action="close-alert" class="min-h-[44px] px-4 rounded-lg border border-border text-sm font-semibold text-ink hover:border-primary">I Got It Back — Close Alert</button>
+          </div>
+        </article>
+        <% }) %>
+        <p class="text-sm text-muted text-center">Lost something else? <a href="/report/lost" class="font-semibold text-primary hover:underline">Post a Lost Alert</a></p>
+      </section>
+
+      <!-- Tab 4: recovered history -->
+      <section id="history" role="tabpanel" aria-labelledby="tab-history" class="act-panel w-full max-w-[960px] mx-auto flex flex-col gap-4">
+        <div class="bg-primary-soft border border-primary/20 rounded-xl p-5 flex items-center gap-3">
+          <span class="material-symbols-outlined text-[24px] text-primary shrink-0" aria-hidden="true">volunteer_activism</span>
+          <p class="text-sm text-ink"><strong class="font-semibold text-primary"><%= history.length %> items</strong> successfully recovered and returned this semester. Thank you for helping the KNUST community!</p>
+        </div>
+        <ul class="bg-surface border border-border rounded-xl shadow-sm divide-y divide-border">
+          <% history.forEach((h) => { %>
+          <li class="p-4 md:px-5 flex flex-wrap items-center justify-between gap-3">
+            <span class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-lg bg-success/10 text-success inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]" aria-hidden="true"><%= h.icon %></span></span>
+              <span class="flex flex-col">
+                <span class="text-sm font-semibold text-ink"><%= h.title %></span>
+                <span class="text-sm text-muted"><%= h.detail %></span>
+              </span>
+            </span>
+            <span class="flex items-center gap-3">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-[0.1px] <%= h.role === 'You found it' ? 'bg-primary-soft text-primary' : 'bg-success/10 text-success' %>"><%= h.role %></span>
+              <span class="text-xs font-semibold tracking-[0.1px] text-muted tabular-nums"><%= h.when %></span>
+            </span>
+          </li>
+          <% }) %>
+        </ul>
+      </section>
+    </main>
+
+    <%- include("../partials/footer") %>
+  </div>
+
+  <script>
+    (() => {
+      // Tabs follow the address (#claims, #found, #lost, #history), so they can be linked to.
+      const tabs = [...document.querySelectorAll(".act-tab")];
+      const panels = [...document.querySelectorAll(".act-panel")];
+      const ON = ["border-primary", "text-primary"];
+      const OFF = ["border-transparent", "text-muted", "hover:text-primary"];
+
+      function show(key, focus) {
+        if (!panels.some((p) => p.id === key)) key = "claims";
+        panels.forEach((p) => p.classList.toggle("hidden", p.id !== key));
+        tabs.forEach((t) => {
+          const on = t.dataset.tab === key;
+          t.setAttribute("aria-selected", on);
+          t.tabIndex = on ? 0 : -1;
+          t.classList.remove(...(on ? OFF : ON));
+          t.classList.add(...(on ? ON : OFF));
+          if (on && focus) t.focus();
+        });
+      }
+      const fromHash = () => show(location.hash.slice(1) || "claims");
+      window.addEventListener("hashchange", fromHash);
+      window.addEventListener("popstate", fromHash);
+      // Switch tabs without the page jumping down to the panel
+      document.querySelectorAll(".act-tab, [data-tab-link]").forEach((a) => a.addEventListener("click", (e) => {
+        e.preventDefault();
+        const key = a.dataset.tab || a.dataset.tabLink;
+        history.pushState(null, "", "#" + key);
+        show(key);
+        if (a.dataset.tabLink) window.scrollTo({ top: 0, behavior: "smooth" });
+      }));
+      tabs.forEach((t, i) => t.addEventListener("keydown", (e) => {
+        const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!dir) return;
+        e.preventDefault();
+        const next = tabs[(i + dir + tabs.length) % tabs.length];
+        history.replaceState(null, "", "#" + next.dataset.tab);
+        show(next.dataset.tab, true);
+      }));
+      fromHash();
+
+      // Card actions: demo only, they change the card on this page but nothing is saved yet.
+      const setBadge = (card, text, cls) => {
+        const b = card.querySelector(".status-badge");
+        b.textContent = text;
+        b.className = "status-badge px-3 py-1 rounded-full text-xs font-semibold tracking-[0.1px] " + cls;
+      };
+      const replaceActions = (card, message) => {
+        const row = card.querySelector(".card-actions");
+        row.replaceChildren(Object.assign(document.createElement("p"), { className: "text-sm text-muted", textContent: message }));
+      };
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const card = btn.closest("article");
+        switch (btn.dataset.action) {
+          case "collected":
+            setBadge(card, "COLLECTED & RETURNED", "bg-success/10 text-success");
+            btn.textContent = "✓ Collected";
+            btn.disabled = true;
+            break;
+          case "withdraw":
+            if (!confirm("Withdraw this claim? The finder will no longer see your answer.")) return;
+            setBadge(card, "CLAIM WITHDRAWN", "bg-slate-100 text-muted");
+            replaceActions(card, "You withdrew this claim.");
+            break;
+          case "approve":
+            setBadge(card, "APPROVED • PICKUP DETAILS SHARED", "bg-success/10 text-success");
+            replaceActions(card, "The claimant now has the pickup code and handover details.");
+            break;
+          case "decline":
+            if (!confirm("Decline this answer? The claimant will be told it didn't match.")) return;
+            setBadge(card, "ANSWER DECLINED", "bg-slate-100 text-muted");
+            replaceActions(card, "You declined this answer. The item stays listed for its owner.");
+            break;
+          case "close-alert":
+            setBadge(card, "RECOVERED • ALERT CLOSED", "bg-success/10 text-success");
+            replaceActions(card, "Glad you got it back! This alert is no longer shown on campus.");
+            break;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

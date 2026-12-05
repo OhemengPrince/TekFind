@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include("../partials/head", { title: "Admin Dashboard" }) %>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-bg text-ink font-sans antialiased">
+  <%
+    // Status badge styles, shared by the tables and the activity list
+    const BADGES = {
+      waiting: ["Waiting for pickup", "bg-accent-soft text-amber-800"],
+      open: ["With finder", "bg-slate-100 text-slate-700"],
+      matched: ["Claim to review", "bg-primary-soft text-primary"],
+      returned: ["Returned", "bg-primary-soft text-success"],
+      expired: ["Sent to ID office", "bg-slate-100 text-slate-600"],
+    };
+    const badge = (key) => `<span class="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold tracking-[0.2px] ${BADGES[key][1]}">${BADGES[key][0]}</span>`;
+    const NAV = [
+      { href: "/admin", icon: "dashboard", label: "Dashboard", current: true },
+      { href: "/browse", icon: "badge", label: "Found items" },
+      { href: "/drop-off-points", icon: "location_on", label: "Drop-off desks" },
+      { icon: "task_alt", label: "Returned" },
+      { icon: "settings", label: "Settings" },
+    ];
+    const waitingUnclaimed = unclaimed.filter((u) => !u.sent).length;
+  %>
+  <div class="min-h-screen lg:flex">
+    <!-- Left sidebar (desktop) / top bar (mobile) -->
+    <aside class="lg:w-64 lg:shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-border lg:min-h-screen lg:sticky lg:top-0 lg:h-screen flex flex-col justify-between p-4 gap-4">
+      <div class="flex flex-col gap-4 lg:gap-6">
+        <div class="flex items-center justify-between gap-3 lg:flex-col lg:items-stretch lg:gap-2 lg:px-2">
+          <a href="/admin" class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-md bg-primary text-white flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">my_location</span>
+            </span>
+            <span class="text-base font-semibold text-ink tracking-tight">TekFind Desk</span>
+          </a>
+          <p class="text-xs font-semibold tracking-[0.2px] text-primary bg-primary-soft px-2.5 py-1.5 rounded-md"><%= staff.desk %></p>
+        </div>
+
+        <nav aria-label="Admin navigation" class="flex lg:flex-col gap-1 overflow-x-auto [scrollbar-width:none]">
+          <% NAV.forEach((n) => { %>
+            <% if (n.current) { %>
+              <a href="<%= n.href %>" aria-current="page" class="shrink-0 min-h-[44px] px-3 rounded-lg bg-primary-soft text-primary text-sm font-semibold flex items-center gap-3">
+                <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true"><%= n.icon %></span>
+                <span><%= n.label %></span>
+              </a>
+            <% } else if (n.href) { %>
+              <a href="<%= n.href %>" class="shrink-0 min-h-[44px] px-3 rounded-lg text-muted hover:bg-slate-100 hover:text-ink text-sm font-semibold flex items-center gap-3 transition-colors">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true"><%= n.icon %></span>
+                <span><%= n.label %></span>
+              </a>
+            <% } else { %>
+              <span aria-disabled="true" title="Coming soon" class="shrink-0 min-h-[44px] px-3 rounded-lg text-slate-400 text-sm font-semibold flex items-center gap-3 cursor-not-allowed">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true"><%= n.icon %></span>
+                <span><%= n.label %></span>
+                <span class="ml-auto text-[11px] font-medium tracking-[0.2px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">Soon</span>
+              </span>
+            <% } %>
+          <% }) %>
+        </nav>
+      </div>
+
+      <div class="hidden lg:flex flex-col gap-3">
+        <a href="/" class="min-h-[44px] px-3 rounded-lg text-sm font-semibold text-muted hover:bg-slate-100 hover:text-ink flex items-center gap-3 transition-colors">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">open_in_new</span>
+          <span>Student site</span>
+        </a>
+        <div class="pt-4 border-t border-border flex items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-full bg-primary text-white text-sm font-semibold flex items-center justify-center shrink-0" aria-hidden="true"><%= staff.initials %></span>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-ink truncate"><%= staff.name %></p>
+              <p class="text-xs text-muted"><%= staff.role %></p>
+            </div>
+          </div>
+          <a href="/login" aria-label="Sign out" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-muted hover:text-red-600 rounded-lg transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-1 min-w-0 p-4 md:p-8 flex flex-col gap-6 max-w-6xl">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-col gap-0.5">
+          <h1 class="text-2xl leading-8 tracking-[-0.25px] font-bold text-ink">Dashboard</h1>
+          <p class="text-sm text-muted">Found items held at KNUST help desks, and what needs your attention.</p>
+        </div>
+        <form method="get" action="/admin" class="flex items-center gap-2">
+          <label for="semester" class="sr-only">Semester</label>
+          <select id="semester" name="semester" class="min-h-[44px] rounded-lg border border-border bg-surface px-3.5 py-2 text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-primary/30">
+            <% semesters.forEach((s) => { %>
+              <option value="<%= s.key %>" <%= s.key === semKey ? "selected" : "" %>>Semester: <%= s.label %></option>
+            <% }) %>
+          </select>
+          <noscript><button class="min-h-[44px] px-4 rounded-lg bg-primary text-white text-sm font-semibold">Show</button></noscript>
+        </form>
+      </header>
+
+      <% if (sent) { %>
+        <p role="status" class="flex items-center gap-2 px-4 py-3 rounded-lg bg-primary-soft border border-primary/20 text-sm font-medium text-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+          Card <%= sent %> was marked Expired and sent to the ID office.
+        </p>
+      <% } %>
+
+      <!-- Four stat cards -->
+      <section aria-label="Semester totals" class="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <% [
+          ["Reported", stats.reported, "text-ink"],
+          ["Waiting for pickup", stats.waiting, "text-accent"],
+          ["Returned", stats.returned, "text-success"],
+          ["Average time to return", stats.avgHours + " hrs", "text-primary"],
+        ].forEach(([label, value, tone]) => { %>
+          <div class="bg-surface border border-border rounded-xl p-5 shadow-sm flex flex-col gap-1">
+            <span class="text-xs font-semibold tracking-[0.2px] text-muted"><%= label %></span>
+            <span class="text-[28px] leading-9 md:text-4xl md:leading-[44px] tracking-[-0.5px] font-bold tabular-nums <%= tone %>"><%= value %></span>
+          </div>
+        <% }) %>
+      </section>
+
+      <% if (isCurrent) { %>
+      <!-- Unclaimed for 30+ days (amber border) -->
+      <section id="unclaimed" class="scroll-mt-6 bg-surface border-2 <%= waitingUnclaimed ? 'border-accent' : 'border-border' %> rounded-xl p-5 shadow-sm flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[22px] text-accent" aria-hidden="true">schedule</span>
+            <h2 class="text-xl leading-7 font-semibold text-ink">Unclaimed for 30+ days</h2>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-accent-soft text-amber-800 text-xs font-semibold tabular-nums"><%= waitingUnclaimed %> <%= waitingUnclaimed === 1 ? "card" : "cards" %></span>
+        </div>
+
+        <div class="overflow-x-auto -mx-5 px-5">
+          <table class="w-full min-w-[640px] text-left border-collapse">
+            <thead class="bg-slate-50 border-b border-border">
+              <tr>
+                <% ["Name on card", "Department", "Held at", "Found on", "Days waiting"].forEach((h) => { %>
+                  <th scope="col" class="px-4 py-3 text-xs font-semibold tracking-[0.2px] text-muted"><%= h %></th>
+                <% }) %>
+                <th scope="col" class="px-4 py-3 text-xs font-semibold tracking-[0.2px] text-muted text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              <% unclaimed.forEach((u) => { %>
+                <tr class="<%= u.sent ? 'text-muted' : '' %>">
+                  <td class="px-4 py-3 text-sm font-semibold <%= u.sent ? 'text-muted' : 'text-ink' %>"><%= u.name %><span class="block text-xs font-normal text-muted"><%= u.item %> · <%= u.id %></span></td>
+                  <td class="px-4 py-3 text-sm text-muted"><%= u.department %></td>
+                  <td class="px-4 py-3 text-sm"><a href="/drop-off-points#<%= u.deskId %>" class="text-primary font-medium hover:underline"><%= u.desk %></a></td>
+                  <td class="px-4 py-3 text-sm text-muted tabular-nums whitespace-nowrap"><%= u.foundOn %></td>
+                  <td class="px-4 py-3 text-xs font-semibold tabular-nums <%= u.sent ? 'text-muted' : 'text-amber-800' %>"><%= u.daysAgo %> days</td>
+                  <td class="px-4 py-3 text-right">
+                    <% if (u.sent) { %>
+                      <%- badge("expired") %>
+                    <% } else { %>
+                      <form method="post" action="/admin/unclaimed/<%= u.id %>/send" class="send-form inline" data-name="<%= u.name %>">
+                        <button type="submit" class="whitespace-nowrap min-h-[36px] px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-semibold text-ink hover:bg-slate-50 hover:border-primary/40 transition-colors">Send to ID office</button>
+                      </form>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Recent activity -->
+      <section class="bg-surface border border-border rounded-xl p-5 shadow-sm flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-4">
+          <h2 class="text-xl leading-7 font-semibold text-ink">Recent activity</h2>
+          <a href="/browse" class="text-sm font-semibold text-primary hover:underline">Open campus feed →</a>
+        </div>
+        <ul class="divide-y divide-border">
+          <% recent.forEach((r) => { %>
+            <li class="py-3 flex items-center justify-between gap-4">
+              <div class="min-w-0">
+                <% if (r.href) { %>
+                  <a href="<%= r.href %>" class="text-sm font-semibold text-ink hover:text-primary"><%= r.title %></a>
+                <% } else { %>
+                  <p class="text-sm font-semibold text-ink"><%= r.title %></p>
+                <% } %>
+                <p class="text-sm text-muted tabular-nums truncate"><%= r.detail %></p>
+              </div>
+              <%- badge(r.status) %>
+            </li>
+          <% }) %>
+        </ul>
+      </section>
+      <% } else { %>
+      <section class="bg-surface border border-border rounded-xl p-8 shadow-sm flex flex-col items-center text-center gap-2">
+        <span class="material-symbols-outlined text-[32px] text-success" aria-hidden="true">inventory</span>
+        <h2 class="text-xl leading-7 font-semibold text-ink">This semester is closed</h2>
+        <p class="text-sm text-muted max-w-md">Every card from <%= stats.label %> was returned or sent to the ID office. Pick the current semester to see open items.</p>
+      </section>
+      <% } %>
+
+      <!-- Mobile-only footer links (the sidebar hides them on small screens) -->
+      <div class="lg:hidden flex items-center justify-between gap-3 pt-2 border-t border-border">
+        <a href="/" class="min-h-[44px] inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-ink">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span> Student site
+        </a>
+        <a href="/login" class="min-h-[44px] inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-red-600">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span> Sign out (<%= staff.initials %>)
+        </a>
+      </div>
+    </main>
+  </div>
+
+  <!-- Confirm dialog for "Send to ID office" -->
+  <dialog id="expire-dialog" aria-labelledby="expire-title" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl p-0 shadow-lg backdrop:bg-ink/40">
+    <form method="dialog" class="p-6 flex flex-col gap-4">
+      <h2 id="expire-title" class="text-xl leading-7 font-semibold text-ink">Send card to ID office?</h2>
+      <p class="text-sm text-muted">This marks <strong id="expire-name" class="text-ink font-semibold">the card</strong> as Expired and takes it off the pickup list.</p>
+      <div class="flex items-center justify-end gap-2">
+        <button value="cancel" class="min-h-[44px] px-4 rounded-lg border border-border text-sm font-semibold text-ink hover:bg-slate-50">Cancel</button>
+        <button value="confirm" class="min-h-[44px] px-4 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-hover">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    // Semester picker reloads the page straight away
+    document.getElementById("semester").addEventListener("change", (e) => e.target.form.submit());
+
+    // Ask before sending a card on; without JavaScript the form just posts
+    const dialog = document.getElementById("expire-dialog");
+    let pending = null;
+    document.querySelectorAll(".send-form").forEach((form) => {
+      form.addEventListener("submit", (e) => {
+        if (!dialog.showModal) return;
+        e.preventDefault();
+        pending = form;
+        document.getElementById("expire-name").textContent = form.dataset.name + "'s card";
+        dialog.showModal();
+      });
+    });
+    dialog.addEventListener("close", () => {
+      if (dialog.returnValue === "confirm" && pending) pending.submit();
+      pending = null;
+    });
+  </script>
+</body>
+</html>

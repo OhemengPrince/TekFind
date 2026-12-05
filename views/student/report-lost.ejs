@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include("../partials/head", { title: "Post Lost Item Alert" }) %>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-bg text-ink font-sans antialiased">
+  <% const field = "min-h-[48px] w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"; %>
+  <div class="min-h-screen flex flex-col">
+    <!-- Focused header: logo and cancel -->
+    <header class="sticky top-0 z-30 bg-white/55 backdrop-blur-xl backdrop-saturate-150 border-b border-white/50 shadow-[0_1px_12px_rgba(15,23,42,0.06)]">
+      <div class="max-w-[1280px] mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-4">
+        <a href="/" class="flex items-center gap-2.5 shrink-0">
+          <span class="w-9 h-9 rounded-lg bg-primary text-white inline-flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">my_location</span>
+          </span>
+          <span class="text-base font-semibold text-ink tracking-tight">TekFind</span>
+          <span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold tracking-[0.1px]">KNUST</span>
+        </a>
+
+
+        <a href="/browse" class="min-h-[44px] px-3 rounded-lg text-sm font-semibold text-muted hover:text-ink hover:bg-slate-100 inline-flex items-center"><%= published ? "Exit" : "Cancel" %></a>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-8 flex flex-col items-center">
+      <section class="w-full max-w-[760px] bg-surface border border-border rounded-2xl p-6 md:p-8 shadow-sm flex flex-col gap-6">
+        <% if (published) { %>
+        <!-- Published -->
+        <div class="py-6 flex flex-col items-center text-center gap-4" role="status">
+          <span class="w-14 h-14 rounded-full bg-accent-soft text-amber-800 inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[32px]" aria-hidden="true">notifications_active</span>
+          </span>
+          <div class="flex flex-col gap-1">
+            <h1 class="text-2xl leading-8 tracking-[-0.25px] font-bold text-ink">Lost Item Alert Published!</h1>
+            <p class="text-sm text-muted">Your alert is now live across KNUST.<% if (values.notify) { %> We&#39;ll notify you immediately if a matching item is logged near <%= locationName %>.<% } %></p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <a href="/browse" class="min-h-[44px] px-5 rounded-lg bg-primary text-white text-sm font-semibold inline-flex items-center hover:bg-primary-hover transition-colors">Browse Campus Feed</a>
+            <a href="/" class="min-h-[44px] px-5 rounded-lg border border-border text-sm font-semibold text-ink inline-flex items-center hover:border-primary">Back to Home</a>
+          </div>
+        </div>
+        <% } else { %>
+        <div class="bg-accent-soft border border-accent/30 rounded-xl px-4 py-3 flex items-start gap-3">
+          <span class="material-symbols-outlined text-[20px] text-amber-800 shrink-0 mt-0.5" aria-hidden="true">notifications_active</span>
+          <p class="text-sm text-ink"><strong class="font-semibold text-amber-800">Smart Auto-Match Active:</strong> As soon as you post, TekFind will alert you if a matching item is reported anywhere on KNUST campus.</p>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <h1 class="text-2xl leading-8 tracking-[-0.25px] font-bold text-ink">Post a Campus Lost Item Alert</h1>
+          <p class="text-sm text-muted">Share what you lost and where you last had it so students and Hall Porters can help return it.</p>
+        </div>
+
+        <!-- Progress -->
+        <div class="flex flex-col gap-3" id="progress">
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-xs font-semibold tracking-[0.1px] text-primary" aria-live="polite"><span id="progress-step">Step 1 of 2</span><span class="text-muted font-medium"> · <span id="progress-step-name">Lost Item &amp; Location</span></span></p>
+            <p class="text-xs font-semibold text-muted tabular-nums"><span id="progress-pct">0</span>% complete</p>
+          </div>
+          <div class="h-2 rounded-full bg-slate-100 overflow-hidden" role="progressbar" aria-label="Form completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+            <div id="progress-fill" class="h-full w-0 rounded-full bg-linear-to-r from-primary to-primary-bright transition-[width] duration-500 ease-out motion-reduce:transition-none"></div>
+          </div>
+          <ol class="grid grid-cols-2 gap-2.5 sm:gap-3">
+            <% [["Lost Item & Location", "What it is, where and when"], ["Clues & Alerts", "Marks, photo and how to reach you"]].forEach(([label, hint], i) => { %>
+            <li>
+              <button type="button" class="step-item w-full min-h-[56px] rounded-xl border px-3 py-2.5 flex items-center gap-3 text-left transition-colors <%= i === 0 ? 'border-primary bg-primary-soft' : 'border-border bg-surface hover:border-primary/40' %>" data-step="<%= i + 1 %>"<%= i === 0 ? ' aria-current="step"' : "" %>>
+                <span class="step-dot w-8 h-8 rounded-full shrink-0 inline-flex items-center justify-center text-sm font-bold tabular-nums transition-colors <%= i === 0 ? 'bg-primary text-white' : 'bg-slate-100 text-muted' %>"><%= i + 1 %></span>
+                <span class="min-w-0 flex flex-col">
+                  <span class="step-kicker text-[11px] font-semibold uppercase tracking-wide <%= i === 0 ? 'text-primary' : 'text-muted' %>">Step <%= i + 1 %></span>
+                  <span class="step-label text-sm font-semibold leading-tight <%= i === 0 ? 'text-ink' : 'text-muted' %>"><%= label %></span>
+                  <span class="hidden sm:block text-xs text-muted truncate"><%= hint %></span>
+                </span>
+              </button>
+            </li>
+            <% }) %>
+          </ol>
+        </div>
+
+        <form id="lost-form" action="/report/lost" method="post" class="flex flex-col gap-6">
+          <% if (error) { %>
+          <p role="alert" class="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-sm text-red-700"><%= error %></p>
+          <% } %>
+
+          <!-- Step 1: item and location -->
+          <div class="form-part flex flex-col gap-6 scroll-mt-24" data-step="1" id="step-1">
+            <h2 class="flex items-center gap-2.5 text-base font-semibold text-ink"><span class="w-6 h-6 rounded-full bg-primary-soft text-primary text-xs font-bold inline-flex items-center justify-center">1</span>Lost Item &amp; Location</h2>
+            <fieldset class="flex flex-col gap-2.5">
+              <legend class="mb-2.5 text-sm font-semibold text-ink">Select Item Category *</legend>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 items-stretch">
+                <% categories.forEach((c, i) => { %>
+                <label class="min-h-[48px] px-3.5 py-2.5 rounded-lg border border-border bg-surface text-muted hover:border-accent text-xs font-semibold tracking-[0.1px] inline-flex items-center gap-2.5 cursor-pointer transition-colors has-[:checked]:border-2 has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-ink has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40">
+                  <input type="radio" name="category" value="<%= c.value %>" required<%= values.category === c.value ? " checked" : "" %> class="sr-only">
+                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true"><%= c.icon %></span>
+                  <span><%= c.label %></span>
+                </label>
+                <% }) %>
+              </div>
+            </fieldset>
+
+            <label class="flex flex-col gap-1.5">
+              <span class="text-xs font-semibold tracking-[0.1px] text-ink">What did you lose? *</span>
+              <input name="itemName" type="text" required maxlength="80" value="<%= values.itemName %>" placeholder="e.g., Silver iPhone 13 in Navy Blue Case" class="<%= field %>">
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="flex flex-col gap-1.5">
+                <span class="text-xs font-semibold tracking-[0.1px] text-ink">Last Seen KNUST Zone / Location *</span>
+                <select name="location" required class="<%= field %>">
+                  <option value="">Choose where you last had it</option>
+                  <% locationGroups.forEach((g) => { %>
+                  <optgroup label="<%= g.group %>">
+                    <% g.places.forEach((p) => { %>
+                    <option value="<%= p.id %>"<%= values.location === p.id ? " selected" : "" %>><%= p.name %></option>
+                    <% }) %>
+                  </optgroup>
+                  <% }) %>
+                </select>
+              </label>
+
+              <div class="flex flex-col gap-1.5">
+                <span id="when-label" class="text-xs font-semibold tracking-[0.1px] text-ink">When did you notice it missing? *</span>
+                <div class="grid grid-cols-[1fr_auto] gap-2" role="group" aria-labelledby="when-label">
+                  <input name="date" type="date" required max="<%= today %>" value="<%= values.date %>" aria-label="Date" class="<%= field %> tabular-nums">
+                  <input name="time" type="time" value="<%= values.time %>" aria-label="Approximate time (optional)" class="<%= field %> tabular-nums w-32">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: clues and alert preferences -->
+          <div class="form-part flex flex-col gap-6 pt-6 border-t border-border scroll-mt-24" data-step="2" id="step-2">
+            <h2 class="flex items-center gap-2.5 text-base font-semibold text-ink"><span class="w-6 h-6 rounded-full bg-primary-soft text-primary text-xs font-bold inline-flex items-center justify-center">2</span>Clues &amp; Alert Preferences</h2>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-xs font-semibold tracking-[0.1px] text-ink">Unique Marks, Stickers, or Contents *</span>
+              <span class="text-sm text-muted">Describe details that help a finder recognize it immediately (avoid posting secret serial numbers).</span>
+              <textarea name="marks" rows="3" required maxlength="400" placeholder="e.g., Small crack on the bottom-left screen protector and a Kotoko sticker inside the clear back cover." class="<%= field %> py-2.5"><%= values.marks %></textarea>
+            </label>
+
+            <label class="min-h-[56px] px-4 py-3 rounded-lg border border-dashed border-slate-300 bg-bg text-muted hover:border-primary hover:text-primary focus-within:border-primary focus-within:text-primary text-sm inline-flex items-center justify-center gap-2.5 text-center cursor-pointer transition-colors">
+              <img id="photo-preview" alt="" class="hidden w-16 h-12 rounded-md object-cover border border-border">
+              <span id="photo-icon" class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">add_photo_alternate</span>
+              <span id="photo-label">Upload a reference photo (optional — e.g., an older photo of your bag, laptop, or phone case)</span>
+              <input id="photo" name="photo" type="file" accept="image/*" class="sr-only">
+            </label>
+
+            <div class="bg-bg border border-border rounded-xl p-5 flex flex-col gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label class="flex flex-col gap-1.5">
+                  <span class="text-xs font-semibold tracking-[0.1px] text-ink">Your Name *</span>
+                  <input name="ownerName" type="text" required autocomplete="name" maxlength="80" value="<%= values.ownerName %>" placeholder="e.g., Kwabena Tetteh" class="<%= field %> min-h-[44px]">
+                </label>
+                <label class="flex flex-col gap-1.5">
+                  <span class="text-xs font-semibold tracking-[0.1px] text-ink">KNUST Email or WhatsApp Phone *</span>
+                  <input name="contact" type="text" required autocomplete="email" maxlength="120" value="<%= values.contact %>" placeholder="e.g., name@st.knust.edu.gh" class="<%= field %> min-h-[44px]">
+                </label>
+              </div>
+
+              <label class="flex items-center justify-between gap-3 pt-4 border-t border-border cursor-pointer">
+                <span class="text-xs font-semibold tracking-[0.1px] text-ink">Notify me instantly when a similar item is reported in this campus zone</span>
+                <input type="checkbox" name="notify" value="on"<%= values.notify ? " checked" : "" %> class="size-5 shrink-0 rounded accent-primary">
+              </label>
+            </div>
+          </div>
+
+          <div class="pt-5 border-t border-border flex flex-wrap items-center justify-between gap-3">
+            <a href="/browse" class="min-h-[44px] px-4 rounded-lg border border-slate-300 bg-surface text-sm font-semibold text-ink inline-flex items-center hover:border-primary">← Back to Browse</a>
+            <button type="submit" class="min-h-[48px] px-6 rounded-lg bg-primary text-white text-sm font-semibold inline-flex items-center justify-center shadow-sm hover:bg-primary-hover transition-colors">Publish Lost Alert →</button>
+          </div>
+        </form>
+        <% } %>
+      </section>
+    </main>
+  </div>
+
+  <% if (!published) { %>
+  <script>
+    (() => {
+      const form = document.getElementById("lost-form");
+      const parts = [...form.querySelectorAll(".form-part")];
+
+      // Progress: the bar fills as required fields are completed; step 1 turns into a
+      // green tick once all of its fields are valid, and step 2 becomes the current step.
+      const STEP_NAMES = ["Lost Item & Location", "Clues & Alerts"];
+      const requiredIn = (part) => {
+        const seen = new Set();
+        return [...part.querySelectorAll("[required]")].filter((el) => {
+          const key = el.type === "radio" ? "radio:" + el.name : el;   // one radio group = one field
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+      };
+      const fields = parts.map(requiredIn);
+      const filled = (el) => (el.type === "radio" ? !!form.querySelector(`input[name="${el.name}"]:checked`) : el.checkValidity() && el.value.trim() !== "");
+      const STEP_CLASS = "step-item w-full min-h-[56px] rounded-xl border px-3 py-2.5 flex items-center gap-3 text-left transition-colors ";
+      const DOT_CLASS = "step-dot w-8 h-8 rounded-full shrink-0 inline-flex items-center justify-center text-sm font-bold tabular-nums transition-colors ";
+      const CHECK = '<svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 010 1.4l-8 8a1 1 0 01-1.4 0l-4-4a1 1 0 111.4-1.4L8 12.6l7.3-7.3a1 1 0 011.4 0z" clip-rule="evenodd"/></svg>';
+
+      function updateStepper(focusedStep) {
+        const done = fields.map((list) => list.every(filled));
+        const all = fields.flat();
+        const pct = Math.round((all.filter(filled).length / all.length) * 100);
+        const current = focusedStep === 2 || done[0] ? 2 : 1;
+
+        document.getElementById("progress-fill").style.width = pct + "%";
+        document.getElementById("progress-bar").setAttribute("aria-valuenow", pct);
+        document.getElementById("progress-pct").textContent = pct;
+        document.getElementById("progress-step").textContent = pct === 100 ? "Ready to publish" : `Step ${current} of 2`;
+        document.getElementById("progress-step-name").textContent = pct === 100 ? "All required details added" : STEP_NAMES[current - 1];
+
+        document.querySelectorAll(".step-item").forEach((btn) => {
+          const n = Number(btn.dataset.step);
+          const isDone = done[n - 1] && (n < current || pct === 100);
+          const isOn = n === current && !isDone;
+          btn.className = STEP_CLASS + (isDone ? "border-success/40 bg-surface hover:border-success" : isOn ? "border-primary bg-primary-soft" : "border-border bg-surface hover:border-primary/40");
+          const dot = btn.querySelector(".step-dot");
+          dot.className = DOT_CLASS + (isDone ? "bg-success text-white" : isOn ? "bg-primary text-white" : "bg-slate-100 text-muted");
+          dot.innerHTML = isDone ? CHECK : String(n);
+          btn.querySelector(".step-kicker").className = "step-kicker text-[11px] font-semibold uppercase tracking-wide " + (isDone ? "text-success" : isOn ? "text-primary" : "text-muted");
+          btn.querySelector(".step-kicker").textContent = isDone ? "Done" : `Step ${n}`;
+          btn.querySelector(".step-label").className = "step-label text-sm font-semibold leading-tight " + (isDone || isOn ? "text-ink" : "text-muted");
+          if (isOn) btn.setAttribute("aria-current", "step"); else btn.removeAttribute("aria-current");
+        });
+      }
+      let focused = 1;
+      parts.forEach((p) => p.addEventListener("focusin", () => { focused = Number(p.dataset.step); updateStepper(focused); }));
+      form.addEventListener("input", () => updateStepper(focused));
+      form.addEventListener("change", () => updateStepper(focused));
+      // Clicking a step jumps to that part of the form
+      document.querySelectorAll(".step-item").forEach((btn) => btn.addEventListener("click", () => {
+        const target = document.getElementById("step-" + btn.dataset.step);
+        target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+        const first = target.querySelector("input:not([type=hidden]), select, textarea");
+        if (first) first.focus({ preventScroll: true });
+      }));
+      updateStepper(1);
+
+      // Photo preview and name
+      const photo = document.getElementById("photo");
+      photo.addEventListener("change", () => {
+        const file = photo.files[0];
+        const preview = document.getElementById("photo-preview");
+        if (preview.src) URL.revokeObjectURL(preview.src);
+        preview.classList.toggle("hidden", !file);
+        document.getElementById("photo-icon").classList.toggle("hidden", !!file);
+        if (file) preview.src = URL.createObjectURL(file);
+        document.getElementById("photo-label").textContent = file
+          ? `Attached: ${file.name}`
+          : "Upload a reference photo (optional — e.g., an older photo of your bag, laptop, or phone case)";
+      });
+    })();
+  </script>
+  <% } %>
+</body>
+</html>

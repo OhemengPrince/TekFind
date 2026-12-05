@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include("../partials/head", { title: "Browse Items" }) %>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="page-gradient text-ink font-sans antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- Top navigation (same as the landing page, with Browse Items active) -->
+    <header class="sticky top-0 z-30 bg-white/55 backdrop-blur-xl backdrop-saturate-150 border-b border-white/50 shadow-[0_1px_12px_rgba(15,23,42,0.06)]">
+      <div class="max-w-[1280px] mx-auto px-4 md:px-8 h-16 grid grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-4">
+        <a href="/" class="justify-self-start flex items-center gap-2.5 shrink-0">
+          <span class="w-9 h-9 rounded-lg bg-primary text-white inline-flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">my_location</span>
+          </span>
+          <span class="text-base font-semibold text-ink tracking-tight">TekFind</span>
+          <span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold tracking-[0.1px]">KNUST</span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden lg:flex items-center justify-center gap-8 h-16">
+          <a href="/" class="h-full inline-flex items-center text-sm font-semibold text-slate-600 hover:text-primary border-b-2 border-transparent transition-colors">Home</a>
+          <a href="/browse" aria-current="page" class="h-full inline-flex items-center text-sm font-semibold text-primary border-b-2 border-primary">Browse Items</a>
+          <a href="/drop-off-points" class="h-full inline-flex items-center text-sm font-semibold text-slate-600 hover:text-primary border-b-2 border-transparent transition-colors">Campus Drop-Off Points</a>
+        </nav>
+
+        <div class="justify-self-end flex items-center gap-2 shrink-0">
+          <a href="/activity" class="hidden sm:inline-flex min-h-[44px] px-3 rounded-lg text-sm font-semibold text-slate-600 hover:text-ink hover:bg-slate-100 items-center">My Activity</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1280px] w-full mx-auto px-4 md:px-8 py-6 flex flex-col gap-6">
+      <!-- Title, status tabs, sort and keyword search -->
+      <section class="flex flex-col gap-4">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-semibold tracking-[0.1px] text-muted">
+          <a href="/" class="hover:text-primary">Home</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-ink">Browse Campus Items</span>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 class="text-2xl leading-8 tracking-[-0.25px] font-bold text-ink">Explore Campus Lost &amp; Found</h1>
+          <span class="px-3 py-1 rounded-full bg-primary-soft text-primary text-xs font-semibold tracking-[0.1px] tabular-nums"><%= totals.found + totals.lost %> Active Reports across KNUST</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div role="tablist" aria-label="Report type" class="inline-flex flex-wrap bg-surface p-1 rounded-lg border border-border gap-1">
+            <% [["all", "All Items", totals.found + totals.lost, null], ["found", "Found Items", totals.found, "bg-success"], ["lost", "Lost Alerts", totals.lost, "bg-accent"]].forEach(([key, label, count, dot], i) => { %>
+            <button role="tab" type="button" data-status="<%= key %>" aria-selected="<%= i === 0 %>" class="st-tab min-h-[40px] px-3.5 rounded-lg text-xs font-semibold tracking-[0.1px] inline-flex items-center gap-2 tabular-nums transition-colors <%= i === 0 ? 'bg-primary-soft text-primary' : 'text-muted hover:bg-slate-100' %>">
+              <% if (dot) { %><span class="w-2 h-2 rounded-full <%= dot %>" aria-hidden="true"></span><% } %>
+              <span><%= label %> (<%= count %>)</span>
+            </button>
+            <% }) %>
+          </div>
+
+          <label class="relative flex items-center">
+            <span class="sr-only">Sort items</span>
+            <select id="sort" class="min-h-[44px] appearance-none rounded-lg border border-border bg-surface pl-3.5 pr-9 py-2 text-xs font-semibold tracking-[0.1px] text-ink cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+              <option value="recent">Sort by: Most Recent</option>
+              <option value="dropoff">Sort by: Nearest Drop-Off</option>
+              <option value="urgent">Sort by: Urgent Lost Alerts</option>
+            </select>
+            <span class="material-symbols-outlined text-[18px] text-muted absolute right-3 pointer-events-none" aria-hidden="true">expand_more</span>
+          </label>
+        </div>
+
+        <label class="relative flex items-center w-full">
+          <span class="sr-only">Filter by keyword</span>
+          <span class="material-symbols-outlined text-[20px] text-muted absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+          <input id="keyword" type="search" placeholder="Filter by keyword, brand, color, or student name..." class="min-h-[48px] w-full rounded-lg border border-border bg-surface pl-10 pr-4 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none shadow-sm">
+        </label>
+      </section>
+
+      <div class="flex flex-col lg:flex-row items-start gap-6">
+        <!-- Filter sidebar -->
+        <aside id="filters" class="w-full lg:w-[280px] shrink-0 lg:sticky lg:top-20 bg-surface border border-border rounded-xl p-5 shadow-sm flex flex-col gap-5">
+          <div class="flex items-center justify-between border-b border-border pb-3">
+            <h2 class="text-base font-semibold text-ink">Filters</h2>
+            <button type="button" id="reset-all" class="text-xs font-semibold tracking-[0.1px] text-primary hover:underline">Reset All</button>
+          </div>
+
+          <fieldset class="flex flex-col gap-2.5">
+            <legend class="mb-2.5 text-xs font-semibold text-muted uppercase tracking-wider">Item Category</legend>
+            <% categories.forEach((c) => { %>
+            <label class="flex items-center justify-between gap-2 cursor-pointer min-h-[32px]">
+              <span class="flex items-center gap-2">
+                <input type="checkbox" name="category" value="<%= c.value %>" data-chip="Category: <%= c.label %>" class="size-4 rounded accent-primary">
+                <span class="text-sm text-ink"><%= c.label %></span>
+              </span>
+              <span class="text-xs font-semibold text-muted tabular-nums"><%= c.count %></span>
+            </label>
+            <% }) %>
+          </fieldset>
+
+          <fieldset class="flex flex-col gap-2 pt-3 border-t border-border">
+            <legend class="float-left w-full mb-2 text-xs font-semibold text-muted uppercase tracking-wider">KNUST Campus Zone</legend>
+            <% zones.forEach((group, gi) => { %>
+            <details class="group"<%= gi === 0 ? ' open' : '' %>>
+              <summary class="cursor-pointer list-none [&::-webkit-details-marker]:hidden text-xs font-semibold text-ink py-1 flex items-center justify-between">
+                <%= group.label %>
+                <span class="material-symbols-outlined text-[18px] transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="pl-2 pt-1 flex flex-col gap-1 text-sm text-muted">
+                <% group.options.forEach(([value, label]) => { %>
+                <label class="flex items-center gap-2 min-h-[28px] cursor-pointer">
+                  <input type="checkbox" name="zone" value="<%= value %>" data-chip="Zone: <%= label %>" class="size-4 rounded accent-primary">
+                  <span><%= label %></span>
+                </label>
+                <% }) %>
+              </div>
+            </details>
+            <% }) %>
+          </fieldset>
+
+          <fieldset class="flex flex-col gap-2 pt-3 border-t border-border">
+            <legend class="float-left w-full mb-2 text-xs font-semibold text-muted uppercase tracking-wider">Date Reported</legend>
+            <div class="flex flex-wrap gap-1.5">
+              <% [["any", "Anytime"], ["24", "Last 24 Hours"], ["168", "Past 7 Days"], ["semester", "This Semester"]].forEach(([value, label], i) => { %>
+              <button type="button" data-date="<%= value %>" aria-pressed="<%= i === 0 %>" class="date-chip px-3 py-1.5 rounded-full text-xs font-semibold tracking-[0.1px] transition-colors <%= i === 0 ? 'bg-primary text-white' : 'bg-slate-100 text-muted hover:text-primary' %>"><%= label %></button>
+              <% }) %>
+            </div>
+          </fieldset>
+
+          <div class="pt-3 border-t border-border">
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" id="dropoff-only" data-chip="At drop-off point only" class="mt-0.5 size-4 shrink-0 rounded accent-primary">
+              <span class="text-sm text-ink">Held at Verified Drop-Off Point Only (Porter&#39;s Lodge / Security)</span>
+            </label>
+          </div>
+        </aside>
+
+        <!-- Results -->
+        <div class="flex-1 min-w-0 flex flex-col gap-5">
+          <div id="active-chips" class="hidden flex-wrap items-center gap-2" aria-live="polite"></div>
+
+          <div id="results" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
+            <% items.forEach((item, i) => { %>
+            <article data-status="<%= item.status %>" data-category="<%= item.category %>" data-zone="<%= item.zone %>" data-hours="<%= item.hoursAgo %>" data-dropoff="<%= item.atDropOff %>" data-order="<%= i %>" class="exp-card item-card<%= item.status === 'lost' ? ' item-card--lost' : '' %> h-full rounded-xl overflow-hidden flex flex-col justify-between">
+              <div>
+                <% if (item.image) { %>
+                <div class="relative aspect-[3/2] bg-slate-100 overflow-hidden">
+                  <img src="<%= item.image %>" alt="<%= item.alt %>" loading="lazy" class="w-full h-full object-cover<%= item.blurred ? ' blur-md scale-110' : '' %>">
+                  <% if (item.blurred) { %>
+                  <div class="absolute inset-0 bg-ink/65 flex items-center justify-center gap-1.5 text-white">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+                    <span class="text-xs font-semibold tracking-[0.1px]">Privacy Masked</span>
+                  </div>
+                  <% } %>
+                </div>
+                <% } else { %>
+                <div class="aspect-[3/2] bg-accent-soft/50 flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[32px] text-accent" aria-hidden="true"><%= item.icon %></span>
+                </div>
+                <% } %>
+                <div class="p-2.5 flex flex-col gap-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <% if (item.status === "found") { %>
+                    <span class="px-2.5 py-0.5 rounded-full bg-success/10 text-success text-xs font-semibold tracking-[0.1px]">FOUND</span>
+                    <% } else { %>
+                    <span class="px-2.5 py-0.5 rounded-full bg-accent-soft text-accent text-xs font-semibold tracking-[0.1px]">LOST ALERT</span>
+                    <% } %>
+                    <span class="text-xs font-semibold tracking-[0.1px] text-muted tabular-nums"><%= item.when %></span>
+                  </div>
+                  <h3 class="text-sm font-semibold text-ink text-balance tabular-nums"><%= item.title %></h3>
+                  <div class="flex items-start gap-1.5 text-muted">
+                    <span class="material-symbols-outlined text-[16px] shrink-0 mt-0.5" aria-hidden="true">location_on</span>
+                    <p class="text-xs"><%= item.place %></p>
+                  </div>
+                  <span class="w-fit px-2.5 py-1 rounded-md text-xs font-semibold tracking-[0.1px] <%= item.status === 'lost' ? 'bg-accent-soft text-accent' : item.atDropOff ? 'bg-primary-soft text-primary' : 'bg-slate-100 text-muted' %>"><%= item.tag %></span>
+                </div>
+              </div>
+              <div class="px-2.5 pb-2.5">
+                <% if (item.status === "found") { %>
+                <a href="/items/<%= item.id %>" class="w-full min-h-[36px] rounded-lg border border-primary text-primary text-sm font-semibold hover:bg-primary-soft transition-colors inline-flex items-center justify-center">Inspect &amp; Claim</a>
+                <% } else { %>
+                <a href="/lost/<%= item.id %>" class="w-full min-h-[36px] rounded-lg border border-accent text-accent text-sm font-semibold hover:bg-accent-soft/60 transition-colors inline-flex items-center justify-center">I Found This</a>
+                <% } %>
+              </div>
+            </article>
+            <% }) %>
+          </div>
+          <p id="no-results" class="hidden text-sm text-muted text-center py-8">No items match these filters. Try removing one, or <button type="button" class="clear-all text-primary font-semibold hover:underline">clear all filters</button>.</p>
+
+          <!-- Can't find your item? -->
+          <section class="bg-primary-soft border border-primary/20 rounded-xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex flex-col gap-1">
+              <h2 class="text-base font-semibold text-primary">Can&#39;t Find Your Item?</h2>
+              <p class="text-sm text-muted">Didn&#39;t spot your lost belonging yet? Post a Lost Item Alert so campus finders and Hall Porters can notify you immediately.</p>
+            </div>
+            <a href="/report/lost" class="min-h-[44px] px-5 rounded-lg bg-primary text-white text-sm font-semibold shrink-0 hover:bg-primary-hover transition-colors inline-flex items-center">Post a Lost Alert</a>
+          </section>
+
+          <!-- Pagination (one page of demo items for now) -->
+          <nav aria-label="Pagination" class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <p class="text-sm text-muted tabular-nums">Showing <span id="shown-count"><%= items.length %></span> of <%= totals.found + totals.lost %> items</p>
+            <div class="flex items-center gap-1.5">
+              <a href="/browse" aria-current="page" class="min-w-[40px] min-h-[40px] rounded-lg bg-primary text-white text-xs font-semibold tabular-nums inline-flex items-center justify-center">1</a>
+            </div>
+          </nav>
+        </div>
+      </div>
+    </main>
+
+    <%- include("../partials/footer") %>
+  </div>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const grid = $("results");
+      const cards = [...document.querySelectorAll(".exp-card")];
+      const tabs = [...document.querySelectorAll(".st-tab")];
+      const dateChips = [...document.querySelectorAll(".date-chip")];
+      const boxes = [...document.querySelectorAll('#filters input[type="checkbox"]')];
+      const chipRow = $("active-chips");
+
+      const TAB_ON = ["bg-primary-soft", "text-primary"];
+      const TAB_OFF = ["text-muted", "hover:bg-slate-100"];
+      const DATE_ON = ["bg-primary", "text-white"];
+      const DATE_OFF = ["bg-slate-100", "text-muted", "hover:text-primary"];
+      const SEMESTER_HOURS = 24 * 120;
+
+      const state = { status: "all", date: "any" };
+
+      const setOn = (el, on, onCls, offCls) => {
+        el.classList.remove(...(on ? offCls : onCls));
+        el.classList.add(...(on ? onCls : offCls));
+      };
+      const checked = (name) => boxes.filter((b) => b.name === name && b.checked).map((b) => b.value);
+
+      function render() {
+        const q = $("keyword").value.trim().toLowerCase();
+        const cats = checked("category");
+        const zones = checked("zone");
+        const dropoffOnly = $("dropoff-only").checked;
+        const maxHours = state.date === "any" ? Infinity : state.date === "semester" ? SEMESTER_HOURS : Number(state.date);
+
+        let shown = 0;
+        cards.forEach((c) => {
+          const d = c.dataset;
+          const ok =
+            (state.status === "all" || d.status === state.status) &&
+            (!q || c.textContent.toLowerCase().includes(q)) &&
+            (!cats.length || cats.includes(d.category)) &&
+            (!zones.length || zones.includes(d.zone)) &&
+            Number(d.hours) <= maxHours &&
+            (!dropoffOnly || d.dropoff === "true");
+          c.classList.toggle("hidden", !ok);
+          if (ok) shown++;
+        });
+        $("shown-count").textContent = shown;
+        $("no-results").classList.toggle("hidden", shown > 0);
+        renderChips();
+      }
+
+      function renderChips() {
+        const active = boxes.filter((b) => b.checked);
+        chipRow.replaceChildren();
+        active.forEach((box) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "min-h-[36px] px-3 py-1 rounded-full bg-primary-soft text-primary text-xs font-semibold tracking-[0.1px] inline-flex items-center gap-1.5 hover:bg-primary/15";
+          chip.setAttribute("aria-label", `Remove filter ${box.dataset.chip}`);
+          chip.innerHTML = '<span></span><span aria-hidden="true">×</span>';
+          chip.firstChild.textContent = box.dataset.chip;
+          chip.addEventListener("click", () => { box.checked = false; render(); });
+          chipRow.append(chip);
+        });
+        if (active.length) {
+          const clear = document.createElement("button");
+          clear.type = "button";
+          clear.className = "clear-all min-h-[36px] px-2 text-xs font-semibold tracking-[0.1px] text-muted hover:text-primary underline";
+          clear.textContent = "Clear filters";
+          clear.addEventListener("click", resetAll);
+          chipRow.append(clear);
+        }
+        chipRow.classList.toggle("hidden", !active.length);
+        chipRow.classList.toggle("flex", active.length > 0);
+      }
+
+      function setStatus(status) {
+        state.status = status;
+        tabs.forEach((t) => {
+          const on = t.dataset.status === status;
+          t.setAttribute("aria-selected", on);
+          setOn(t, on, TAB_ON, TAB_OFF);
+        });
+        render();
+      }
+
+      function setDate(date) {
+        state.date = date;
+        dateChips.forEach((b) => {
+          const on = b.dataset.date === date;
+          b.setAttribute("aria-pressed", on);
+          setOn(b, on, DATE_ON, DATE_OFF);
+        });
+        render();
+      }
+
+      function sortCards(mode) {
+        const score = (c) => {
+          const d = c.dataset;
+          if (mode === "dropoff") return [d.dropoff === "true" ? 0 : 1, Number(d.hours)];
+          if (mode === "urgent") return [d.status === "lost" ? 0 : 1, Number(d.hours)];
+          return [0, Number(d.hours)];
+        };
+        cards
+          .slice()
+          .sort((a, b) => {
+            const [a1, a2] = score(a), [b1, b2] = score(b);
+            return a1 - b1 || a2 - b2 || a.dataset.order - b.dataset.order;
+          })
+          .forEach((c) => grid.append(c));
+      }
+
+      function resetAll() {
+        $("keyword").value = "";
+        boxes.forEach((b) => (b.checked = false));
+        state.status = "all";
+        setDate("any");
+        setStatus("all");
+      }
+
+      tabs.forEach((t) => t.addEventListener("click", () => setStatus(t.dataset.status)));
+      dateChips.forEach((b) => b.addEventListener("click", () => setDate(b.dataset.date)));
+      boxes.forEach((b) => b.addEventListener("change", render));
+      $("keyword").addEventListener("input", render);
+      $("sort").addEventListener("change", (e) => sortCards(e.target.value));
+      $("reset-all").addEventListener("click", resetAll);
+      document.querySelector("#no-results .clear-all").addEventListener("click", resetAll);
+
+      sortCards($("sort").value);
+    })();
+  </script>
+</body>
+</html>

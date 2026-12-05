@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include("../partials/head", { title: "Sign in" }) %>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-bg text-ink font-sans antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto px-4 py-8 flex flex-col justify-between gap-6">
+    <!-- Brand header -->
+    <header class="flex flex-col items-center text-center gap-3 pt-4">
+      <div class="w-14 h-14 rounded-2xl bg-primary text-white flex items-center justify-center shadow-sm">
+        <span class="material-symbols-outlined text-[30px]" aria-hidden="true">badge</span>
+      </div>
+      <div class="flex flex-col gap-1">
+        <h1 class="text-2xl leading-8 font-bold tracking-tight text-ink text-balance">Campus Lost ID Finder</h1>
+        <p class="text-sm text-slate-600 text-pretty">Lost something? We&#39;ll help you find it.</p>
+      </div>
+    </header>
+
+    <main class="flex flex-col gap-4">
+      <% if (step === "code") { %>
+      <!-- Step 2: 6-digit code -->
+      <section class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col gap-4">
+        <div class="flex flex-col gap-1">
+          <h2 class="text-xl leading-7 font-semibold tracking-tight text-ink">Check your inbox</h2>
+          <p class="text-sm text-slate-600">Enter the 6-digit code sent to your email</p>
+        </div>
+
+        <form action="/login/verify" method="post" class="flex flex-col gap-4">
+          <input type="hidden" name="email" value="<%= email %>">
+
+          <div class="flex flex-col gap-2">
+            <div id="otp" class="grid grid-cols-6 gap-2" role="group" aria-label="6-digit verification code">
+              <% for (let i = 1; i <= 6; i++) { %>
+              <input type="text" name="code" inputmode="numeric" pattern="[0-9]" required
+                autocomplete="<%= i === 1 ? 'one-time-code' : 'off' %>" aria-label="Digit <%= i %>"<%= i === 1 ? ' autofocus' : '' %>
+                class="otp-box min-h-[48px] w-full text-center rounded-xl border <%= error ? 'border-red-600' : 'border-slate-300' %> bg-white text-xl font-semibold text-ink tabular-nums focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+              <% } %>
+            </div>
+            <% if (error) { %>
+            <span role="alert" class="text-sm text-red-600"><%= error %></span>
+            <% } %>
+          </div>
+
+          <button type="submit" class="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:opacity-95 transition-colors duration-150 ease-out">
+            Verify and continue
+          </button>
+        </form>
+
+        <div class="flex items-center justify-between pt-1">
+          <a href="/login" class="min-h-[44px] inline-flex items-center text-xs font-semibold tracking-[0.2px] text-slate-600 hover:text-ink">Change email</a>
+          <form action="/login/send-code" method="post">
+            <input type="hidden" name="email" value="<%= email %>">
+            <button id="resend" type="submit" disabled class="min-h-[44px] text-xs font-semibold tracking-[0.2px] text-primary hover:underline tabular-nums disabled:text-slate-600 disabled:no-underline disabled:cursor-default">Resend code (in 30s)</button>
+          </form>
+        </div>
+      </section>
+      <% } else { %>
+      <!-- Step 1: college email -->
+      <section class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col gap-4">
+        <div class="flex flex-col gap-1">
+          <h2 class="text-xl leading-7 font-semibold tracking-tight text-ink">Sign in with college email</h2>
+          <p class="text-sm text-slate-600">We&#39;ll send a one-time 6-digit code to verify your campus account.</p>
+        </div>
+
+        <form action="/login/send-code" method="post" class="flex flex-col gap-4" novalidate>
+          <label class="flex flex-col gap-1.5 w-full">
+            <span class="text-sm font-semibold text-ink">College email</span>
+            <input name="email" type="email" required autocomplete="email" autofocus placeholder="name@college.edu" value="<%= email %>"
+              <%- error ? 'aria-invalid="true" aria-describedby="email-error"' : '' %>
+              class="min-h-[44px] w-full rounded-xl border <%= error ? 'border-red-600' : 'border-slate-300' %> bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-600/60 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+            <% if (error) { %>
+            <span id="email-error" role="alert" class="text-sm text-red-600"><%= error %></span>
+            <% } %>
+          </label>
+
+          <button type="submit" class="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:opacity-95 transition-colors duration-150 ease-out">
+            Send code
+          </button>
+        </form>
+      </section>
+      <% } %>
+    </main>
+
+    <!-- Footer privacy note -->
+    <footer class="flex items-center justify-center gap-2 text-slate-600 pb-4">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+      <p class="text-sm">Only campus members can use this app.</p>
+    </footer>
+  </div>
+
+  <% if (step === "code") { %>
+  <script>
+    (() => {
+      const boxes = [...document.querySelectorAll(".otp-box")];
+
+      const fill = (start, digits) => {
+        digits.split("").forEach((d, i) => { if (boxes[start + i]) boxes[start + i].value = d; });
+        boxes[Math.min(start + digits.length, boxes.length - 1)].focus();
+      };
+
+      boxes.forEach((box, i) => {
+        box.addEventListener("input", () => {
+          const digits = box.value.replace(/\D/g, "");
+          box.value = "";
+          if (digits) fill(i, digits);
+        });
+        box.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace" && !box.value && i > 0) {
+            e.preventDefault();
+            boxes[i - 1].value = "";
+            boxes[i - 1].focus();
+          } else if (e.key === "ArrowLeft" && i > 0) {
+            boxes[i - 1].focus();
+          } else if (e.key === "ArrowRight" && i < boxes.length - 1) {
+            boxes[i + 1].focus();
+          }
+        });
+        box.addEventListener("paste", (e) => {
+          e.preventDefault();
+          const digits = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "").slice(0, boxes.length - i);
+          if (digits) fill(i, digits);
+        });
+        box.addEventListener("focus", () => box.select());
+      });
+
+      const resend = document.getElementById("resend");
+      let left = 30;
+      const timer = setInterval(() => {
+        left -= 1;
+        if (left > 0) {
+          resend.textContent = `Resend code (in ${left}s)`;
+        } else {
+          clearInterval(timer);
+          resend.textContent = "Resend code";
+          resend.disabled = false;
+        }
+      }, 1000);
+    })();
+  </script>
+  <% } %>
+</body>
+</html>
